@@ -1,0 +1,171 @@
+/**
+ * ============================================
+ * INDEX - PUNTO DE ENTRADA PRINCIPAL
+ * ============================================
+ * Accessible-First Design + Functional Minimalism
+ * Cumple con WCAG 2.1 AA y Sección 508
+ */
+
+/* ============================================================
+   IMPORTACIÓN DE TODOS LOS ESTILOS
+   ============================================================ */
+@import './assets/css/App.css';
+
+/* ============================================================
+   ESTILOS BASE DEL SITIO
+   ============================================================ */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   RESET DE ESTILOS DE BOTONES E INPUTS
+   ============================================================ */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* ============================================================
+   SCROLLBAR PARA TODO EL SITIO
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--gray-100);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gray-400);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-500);
+}
+
+/* ============================================================
+   FOCUS VISIBLE GLOBAL - Accesibilidad WCAG 2.1 AA
+   ============================================================ */
+:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   ALTA CONTRASTE - Sección 508
+   ============================================================ */
+@media (prefers-contrast: high) {
+  :focus-visible {
+    outline: 3px solid var(--text-primary);
+    outline-offset: 3px;
+  }
+  
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  
+  button,
+  input,
+  select,
+  textarea {
+    border: 2px solid #000000;
+  }
+}
+
+/* ============================================================
+   REDUCIR MOVIMIENTO - Preferencias del usuario
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   MODO OSCURO - Preferencias del sistema
+   ============================================================ */
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #121212;
+    color: #e0e0e0;
+  }
+}
+
+/* ============================================================
+   TAMAÑO DE FUENTE ACCESIBLE
+   ============================================================ */
+html {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+/* ============================================================
+   SKIP LINK PARA NAVEGACIÓN POR TECLADO
+   ============================================================ */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primary-500);
+  color: white;
+  padding: var(--spacing-3) var(--spacing-6);
+  border-radius: var(--radius-md);
+  z-index: var(--z-tooltip);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: var(--spacing-4);
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}

@@ -1,0 +1,314 @@
+/**
+ * ============================================
+ * ESTUDIANTE FORM STYLES
+ * ============================================
+ * Accessible-First Design + Functional Minimalism
+ * Cumple con WCAG 2.1 AA y Sección 508
+ */
+
+/* ============================================================
+   CONTENEDOR DEL FORMULARIO
+   ============================================================ */
+.estudiante-form {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--spacing-6);
+}
+
+.estudiante-form:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   TÍTULO DEL FORMULARIO
+   ============================================================ */
+.estudiante-form__title {
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-2);
+}
+
+.estudiante-form__subtitle {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-6);
+}
+
+/* ============================================================
+   SECCIONES DEL FORMULARIO
+   ============================================================ */
+.estudiante-form__section {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  margin-bottom: var(--spacing-6);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.estudiante-form__section:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.estudiante-form__section-title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-4);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.estudiante-form__section-title:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   GRUPO DE CAMPOS (GRID)
+   ============================================================ */
+.estudiante-form__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-4);
+}
+
+/* ============================================================
+   CAMPO INDIVIDUAL
+   ============================================================ */
+.estudiante-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.estudiante-form__field--full {
+  grid-column: 1 / -1;
+}
+
+.estudiante-form__label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.estudiante-form__label:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.estudiante-form__label--required::after {
+  content: ' *';
+  color: var(--error);
+  font-weight: var(--font-weight-bold);
+}
+
+.estudiante-form__input {
+  width: 100%;
+  padding: var(--spacing-3);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  background: var(--bg-input);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  min-height: 44px;
+}
+
+.estudiante-form__input:focus {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px var(--primary-100);
+  outline: none;
+}
+
+.estudiante-form__input:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.estudiante-form__input:hover {
+  border-color: var(--primary-400);
+}
+
+.estudiante-form__input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--gray-100);
+}
+
+.estudiante-form__input--error {
+  border-color: var(--error);
+}
+
+.estudiante-form__input--error:focus {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px var(--error-light);
+}
+
+.estudiante-form__input--success {
+  border-color: var(--success);
+}
+
+.estudiante-form__input--success:focus {
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px var(--success-light);
+}
+
+/* ============================================================
+   SELECT ESTILIZADO
+   ============================================================ */
+.estudiante-form__select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--spacing-3) center;
+  padding-right: var(--spacing-8);
+  cursor: pointer;
+}
+
+/* ============================================================
+   TEXTAREA
+   ============================================================ */
+.estudiante-form__textarea {
+  resize: vertical;
+  min-height: 100px;
+  width: 100%;
+  padding: var(--spacing-3);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  background: var(--bg-input);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.estudiante-form__textarea:focus {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 3px var(--primary-100);
+  outline: none;
+}
+
+.estudiante-form__textarea:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   MENSAJES DE ERROR Y AYUDA
+   ============================================================ */
+.estudiante-form__error {
+  font-size: var(--text-sm);
+  color: var(--error);
+  margin-top: var(--spacing-1);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.estudiante-form__error:focus-visible {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+.estudiante-form__hint {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-top: var(--spacing-1);
+}
+
+.estudiante-form__hint:focus-visible {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   BOTONES DE ACCIÓN
+   ============================================================ */
+.estudiante-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-6);
+  padding-top: var(--spacing-6);
+  border-top: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   ACCESIBILIDAD - SKIP LINKS
+   ============================================================ */
+.estudiante-form__skip-link {
+  position: absolute;
+  top: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primary-500);
+  color: white;
+  padding: var(--spacing-3) var(--spacing-6);
+  border-radius: var(--radius-md);
+  z-index: 1000;
+  font-weight: var(--font-weight-medium);
+}
+
+.estudiante-form__skip-link:focus {
+  top: var(--spacing-4);
+}
+
+.estudiante-form__skip-link:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .estudiante-form {
+    padding: var(--spacing-4);
+  }
+  
+  .estudiante-form__grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .estudiante-form__section {
+    padding: var(--spacing-4);
+  }
+  
+  .estudiante-form__actions {
+    flex-direction: column;
+  }
+  
+  .estudiante-form__actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .estudiante-form {
+    padding: var(--spacing-3);
+  }
+  
+  .estudiante-form__section {
+    padding: var(--spacing-3);
+  }
+}
+
+/* ============================================================
+   REDUCIR MOVIMIENTO
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .estudiante-form__input,
+  .estudiante-form__textarea {
+    transition: none;
+  }
+}

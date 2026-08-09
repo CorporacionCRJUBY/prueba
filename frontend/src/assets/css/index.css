@@ -1,0 +1,146 @@
+/**
+ * ============================================
+ * INDEX - PUNTO DE ENTRADA DE ESTILOS
+ * ============================================
+ * Accessible-First Design + Functional Minimalism
+ * Cumple con WCAG 2.1 AA y Sección 508
+ */
+
+/* ============================================================
+   IMPORTACIÓN DE TODOS LOS ESTILOS
+   ============================================================ */
+@import './App.css';
+
+/* ============================================================
+   ESTILOS GLOBALES ADICIONALES
+   ============================================================ */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   RESET DE ESTILOS DE BOTONES
+   ============================================================ */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* ============================================================
+   RESET DE ESTILOS DE INPUTS
+   ============================================================ */
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* ============================================================
+   SCROLLBAR PARA TODO EL SITIO
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--gray-100);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gray-400);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-500);
+}
+
+/* ============================================================
+   FOCUS VISIBLE GLOBAL
+   ============================================================ */
+:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   ALTA CONTRASTE
+   ============================================================ */
+@media (prefers-contrast: high) {
+  :focus-visible {
+    outline: 3px solid var(--text-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* ============================================================
+   REDUCIR MOVIMIENTO
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/**
+ * ============================================
+ * ESTILOS DEL LOGO ACADEMIX
+ * ============================================
+ */
+
+.auth-logo-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--spacing-4);
+}
+
+.auth-logo-icon svg {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 14px rgba(26, 115, 232, 0.2);
+  transition: all 0.3s ease;
+}
+
+.auth-logo-icon svg:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(26, 115, 232, 0.3);
+}
+
+@media (max-width: 480px) {
+  .auth-logo-icon svg {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-logo-icon svg {
+    transition: none;
+  }
+  .auth-logo-icon svg:hover {
+    transform: none;
+  }
+}

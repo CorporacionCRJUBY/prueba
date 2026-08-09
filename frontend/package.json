@@ -1,0 +1,61 @@
+{
+  "name": "academix-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Frontend para Academix Portal - ERP Colegio",
+  "author": "Academix Team",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "serve:local": "serve -s dist -l 3000",
+    "serve:network": "serve -s dist -l tcp://0.0.0.0:3000",
+    "start:network": "npm run build && npm run serve:network",
+    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "lint:fix": "eslint . --ext js,jsx --fix",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist -m 'Deploy: $(git log -1 --pretty=%s)' --no-history"
+  },
+  "dependencies": {
+    "@babel/plugin-transform-react-jsx": "^7.27.1",
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "axios": "^1.18.1",
+    "eslint": "^10.6.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "gh-pages": "^6.3.0",
+    "globals": "^17.7.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-hot-toast": "^2.6.0",
+    "react-router-dom": "^7.11.0",
+    "react-toastify": "^11.1.0",
+    "serve": "^14.2.4",
+    "terser": "^5.49.0",
+    "vite": "^8.1.1"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "vite-plugin-singlefile": "^2.3.3"
+  }
+}

@@ -1,0 +1,262 @@
+/**
+ * ============================================
+ * HEADER COMPONENT STYLES
+ * ============================================
+ * Accessible-First Design + Functional Minimalism
+ * Cumple con WCAG 2.1 AA y Sección 508
+ */
+
+/* ============================================================
+   HEADER PRINCIPAL
+   ============================================================ */
+.header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 var(--spacing-6);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+
+.header:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   LOGO
+   ============================================================ */
+.header__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-lg);
+}
+
+.header__logo:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.header__logo-img {
+  height: 32px;
+  width: auto;
+}
+
+.header__logo-text {
+  color: var(--primary-500);
+}
+
+/* ============================================================
+   NAVEGACIÓN
+   ============================================================ */
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.header__nav:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   BOTÓN DE MENÚ MÓVIL
+   ============================================================ */
+.header__menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  padding: var(--spacing-2);
+  cursor: pointer;
+  color: var(--text-primary);
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: var(--radius-md);
+}
+
+.header__menu-toggle:hover {
+  background: var(--gray-100);
+}
+
+.header__menu-toggle:focus {
+  outline: none;
+}
+
+.header__menu-toggle:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.header__menu-toggle:active {
+  transform: scale(0.95);
+}
+
+/* ============================================================
+   USUARIO
+   ============================================================ */
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  background: var(--gray-50);
+  border: 1px solid var(--border-color);
+  min-height: 44px;
+}
+
+.header__user:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.header__user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary-500);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-sm);
+}
+
+.header__user-name {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.header__user-role {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   BOTÓN DE CIERRE DE SESIÓN
+   ============================================================ */
+.header__logout-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: var(--spacing-2);
+  border-radius: var(--radius-md);
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header__logout-btn:hover {
+  color: var(--error);
+  background: var(--error-light);
+}
+
+.header__logout-btn:focus {
+  outline: none;
+}
+
+.header__logout-btn:focus-visible {
+  outline: 3px solid var(--error);
+  outline-offset: 2px;
+}
+
+.header__logout-btn:active {
+  transform: scale(0.95);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .header {
+    padding: 0 var(--spacing-4);
+    height: 56px;
+  }
+  
+  .header__menu-toggle {
+    display: block;
+  }
+  
+  .header__nav {
+    display: none;
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    flex-direction: column;
+    padding: var(--spacing-4);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .header__nav--open {
+    display: flex;
+  }
+  
+  .header__user {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .header__user-name {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0 var(--spacing-3);
+  }
+  
+  .header__logo-text {
+    font-size: var(--text-base);
+  }
+  
+  .header__user-role {
+    display: none;
+  }
+}
+
+/* ============================================================
+   REDUCIR MOVIMIENTO
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .header__menu-toggle,
+  .header__logout-btn {
+    transition: none;
+  }
+  
+  .header__menu-toggle:active,
+  .header__logout-btn:active {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   ALTA CONTRASTE - FOCUS VISIBLE
+   ============================================================ */
+@media (prefers-contrast: high) {
+  .header__menu-toggle:focus-visible,
+  .header__logout-btn:focus-visible,
+  .header__logo:focus-visible {
+    outline: 3px solid var(--text-primary);
+    outline-offset: 3px;
+  }
+}

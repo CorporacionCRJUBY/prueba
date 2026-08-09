@@ -1,0 +1,304 @@
+/**
+ * ============================================
+ * TABLE COMPONENT STYLES
+ * ============================================
+ * Accessible-First Design + Functional Minimalism
+ * Cumple con WCAG 2.1 AA y Sección 508
+ */
+
+/* ============================================================
+   CONTENEDOR DE LA TABLA
+   ============================================================ */
+.table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: var(--spacing-4) 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.table-container:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   TABLA PRINCIPAL
+   ============================================================ */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.table:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   ENCABEZADOS
+   ============================================================ */
+.table thead {
+  background: var(--gray-50);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.table th {
+  padding: var(--spacing-3) var(--spacing-4);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  position: sticky;
+  top: 0;
+  background: var(--gray-50);
+  z-index: 1;
+}
+
+.table th:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.table th[aria-sort="ascending"]::after {
+  content: ' ▲';
+  font-size: var(--text-xs);
+}
+
+.table th[aria-sort="descending"]::after {
+  content: ' ▼';
+  font-size: var(--text-xs);
+}
+
+/* ============================================================
+   CELDAS
+   ============================================================ */
+.table td {
+  padding: var(--spacing-3) var(--spacing-4);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.table tr:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.table tbody tr:hover {
+  background: var(--gray-50);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ============================================================
+   TABLA COMPACTA
+   ============================================================ */
+.table--compact td,
+.table--compact th {
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+/* ============================================================
+   TABLA CON BORDES
+   ============================================================ */
+.table--bordered td,
+.table--bordered th {
+  border: 1px solid var(--border-color);
+}
+
+/* ============================================================
+   TABLA STRIPED
+   ============================================================ */
+.table--striped tbody tr:nth-child(even) {
+  background: var(--gray-50);
+}
+
+/* ============================================================
+   ESTADOS DE CARGA Y VACÍO
+   ============================================================ */
+.table__loading {
+  text-align: center;
+  padding: var(--spacing-8) !important;
+  color: var(--text-secondary);
+}
+
+.table__empty {
+  text-align: center;
+  padding: var(--spacing-8) !important;
+  color: var(--text-secondary);
+}
+
+.table__loading:focus-visible,
+.table__empty:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   SKELETON LOADING EN TABLA
+   ============================================================ */
+.table__skeleton {
+  animation: shimmer 1.5s ease-in-out infinite;
+  background: linear-gradient(
+    to right,
+    var(--gray-200) 0%,
+    var(--gray-100) 50%,
+    var(--gray-200) 100%
+  );
+  background-size: 200% 100%;
+  height: 20px;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ============================================================
+   PAGINACIÓN
+   ============================================================ */
+.table__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-4);
+  border-top: 1px solid var(--border-color);
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+}
+
+.table__pagination:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.table__pagination-info {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.table__pagination-controls {
+  display: flex;
+  gap: var(--spacing-1);
+  align-items: center;
+}
+
+.table__pagination-btn {
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.table__pagination-btn:hover:not(:disabled) {
+  background: var(--gray-50);
+  border-color: var(--primary-400);
+}
+
+.table__pagination-btn:focus {
+  outline: none;
+}
+
+.table__pagination-btn:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+.table__pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.table__pagination-btn--active {
+  background: var(--primary-500);
+  color: white;
+  border-color: var(--primary-500);
+}
+
+.table__pagination-btn--active:hover:not(:disabled) {
+  background: var(--primary-600);
+  border-color: var(--primary-600);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .table th,
+  .table td {
+    padding: var(--spacing-2) var(--spacing-3);
+  }
+  
+  .table__pagination {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .table__pagination-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .table th,
+  .table td {
+    padding: var(--spacing-1) var(--spacing-2);
+    font-size: var(--text-xs);
+  }
+}
+
+/* ============================================================
+   REDUCIR MOVIMIENTO
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .table__skeleton {
+    animation: none;
+    background: var(--gray-200);
+  }
+  
+  .table__pagination-btn {
+    transition: none;
+  }
+}
+
+/* ============================================================
+   ALTA CONTRASTE
+   ============================================================ */
+@media (prefers-contrast: high) {
+  .table thead {
+    border-bottom: 3px solid var(--text-primary);
+  }
+  
+  .table td,
+  .table th {
+    border-bottom-color: var(--text-secondary);
+  }
+  
+  .table__pagination-btn--active {
+    border: 2px solid var(--text-primary);
+  }
+}

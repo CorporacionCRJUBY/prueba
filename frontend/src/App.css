@@ -1,0 +1,182 @@
+/**
+ * ============================================
+ * APP COMPONENT STYLES
+ * ============================================
+ * Accessible-First Design + Functional Minimalism
+ * Cumple con WCAG 2.1 AA y Sección 508
+ */
+
+/* ============================================================
+   APP PRINCIPAL
+   ============================================================ */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.app:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   CONTENIDO PRINCIPAL
+   ============================================================ */
+.app__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.app__main:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   LOADING GLOBAL
+   ============================================================ */
+.app__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-size: var(--text-lg);
+  color: var(--text-secondary);
+}
+
+.app__loading:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   SPINNER DE CARGA
+   ============================================================ */
+.app__spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--gray-200);
+  border-top-color: var(--primary-500);
+  border-radius: 50%;
+  animation: app-spin 0.8s linear infinite;
+  margin: 0 auto var(--spacing-4);
+}
+
+@keyframes app-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+   REDUCIR MOVIMIENTO
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .app__spinner {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+.app__toast-container {
+  position: fixed;
+  bottom: var(--spacing-6);
+  right: var(--spacing-6);
+  z-index: var(--z-tooltip);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  max-width: 400px;
+  width: 100%;
+}
+
+.app__toast {
+  padding: var(--spacing-4) var(--spacing-5);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  animation: app-toast-in 0.3s ease-out;
+}
+
+.app__toast--success {
+  border-left: 4px solid var(--success);
+}
+
+.app__toast--error {
+  border-left: 4px solid var(--error);
+}
+
+.app__toast--warning {
+  border-left: 4px solid var(--warning);
+}
+
+.app__toast--info {
+  border-left: 4px solid var(--info);
+}
+
+@keyframes app-toast-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__toast {
+    animation: none;
+  }
+}
+
+.app__toast-icon {
+  font-size: var(--text-xl);
+  flex-shrink: 0;
+}
+
+.app__toast-content {
+  flex: 1;
+}
+
+.app__toast-title {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.app__toast-message {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.app__toast-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: var(--spacing-1);
+  min-height: 32px;
+  min-width: 32px;
+  border-radius: var(--radius-md);
+}
+
+.app__toast-close:hover {
+  background: var(--gray-100);
+}
+
+.app__toast-close:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+}
