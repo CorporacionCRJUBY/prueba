@@ -20,16 +20,7 @@ const AuthLayout = ({ children }) => {
       <div className="auth-container">
         <div className="auth-card" role="main" aria-label="Authentication Form">
           {/* Logo - solo aquí, sin texto duplicado */}
-          <div className="auth-logo">
-            <img 
-              src={`${import.meta.env.BASE_URL}logo.png`}
-              alt="Logotipo ACADEMIX - Programa de Administración Académica" 
-              className="auth-logo-img"
-              onError={(e) => {
-                e.target.style.display = 'none';
-              }}
-            />
-          </div>
+          
           
           {/* Aquí se renderiza el formulario (Login o Register) */}
           {children}

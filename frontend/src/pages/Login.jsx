@@ -84,6 +84,21 @@ const Login = () => {
 
       {/* TÍTULO - SOLO AQUÍ */}
       <div className="login-header">
+        <img 
+          src={`${import.meta.env.BASE_URL}logo.png`}
+          alt="Logotipo ACADEMIX - Programa de Administración Académica" 
+          className="auth-logo-img"
+          style={{
+            display: 'block',
+            margin: '0 auto var(--spacing-4)',
+            maxWidth: '112px',
+            width: '100%',
+            height: 'auto'
+          }}
+          onError={(e) => {
+            e.target.style.display = 'none';
+          }}
+        />
         <h1>ACADEMIX</h1>
         <p className="subtitle">PROGRAMA DE ADMINISTRACIÓN ACADÉMICA</p>
         <p className="subtitle-en">Academic Administration Program</p>
