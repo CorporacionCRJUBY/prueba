@@ -4,3 +4,10 @@
 {"environment":"development","level":"info","message":"📱 IP activa detectada automáticamente: http://192.168.56.1:5000 (Ethernet 2)","service":"academix-api","timestamp":"2026-08-10 22:44:56"}
 {"environment":"development","level":"info","message":"   → http://192.168.100.168:5000 (Wi-Fi 3)","service":"academix-api","timestamp":"2026-08-10 22:44:56"}
 {"environment":"development","level":"info","message":"   → http://172.28.224.1:5000 (vEthernet (Default Switch))","service":"academix-api","timestamp":"2026-08-10 22:44:56"}
+{"environment":"development","level":"warn","message":"⚠️ Servidor iniciando sin conexión a la base de datos","service":"academix-api","timestamp":"2026-08-11 00:35:10"}
+{"environment":"development","level":"info","message":"🚀 Servidor corriendo en http://localhost:5000","service":"academix-api","timestamp":"2026-08-11 00:35:10"}
+{"environment":"development","level":"info","message":"💚 Health check: http://localhost:5000/health","service":"academix-api","timestamp":"2026-08-11 00:35:10"}
+{"environment":"development","level":"info","message":"📱 IP activa detectada automáticamente: http://192.168.56.1:5000 (Ethernet 2)","service":"academix-api","timestamp":"2026-08-11 00:35:10"}
+{"environment":"development","level":"info","message":"   → http://192.168.100.168:5000 (Wi-Fi 3)","service":"academix-api","timestamp":"2026-08-11 00:35:10"}
+{"environment":"development","level":"info","message":"   → http://172.28.224.1:5000 (vEthernet (Default Switch))","service":"academix-api","timestamp":"2026-08-11 00:35:10"}
+{"environment":"development","level":"info","message":"   → http://172.28.192.1:5000 (vEthernet (WSL (Hyper-V firewall)))","service":"academix-api","timestamp":"2026-08-11 00:35:10"}

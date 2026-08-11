@@ -204,7 +204,7 @@ const EstudianteDashboard = () => {
                   </div>
                   <span className={`badge ${asistencia.tipo === 'P' ? 'badge-success' : 
                     asistencia.tipo === 'T' ? 'badge-warning' : 'badge-danger'}`}>
-                    {asistencia.tipo === 'P' ? 'Presente' : 
+                    {asistencia.tipo === 'P' ? 'Present' : 
                      asistencia.tipo === 'T' ? 'Tardía' : 
                      asistencia.tipo === 'FJ' ? 'Falta Justificada' : 'Falta Injustificada'}
                   </span>

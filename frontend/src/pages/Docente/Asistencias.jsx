@@ -85,8 +85,8 @@ const checkDateEditable = (fecha, rol) => {
 };
 
 const TIPOS = {
-  P: { label: 'Presente', short: '✅', className: 'badge-success' },
-  T: { label: 'Tardía', short: '⏰', className: 'badge-warning' },
+  P: { label: 'Present', short: '✅', className: 'badge-success' },
+  T: { label: ' late arrivals', short: '⏰', className: 'badge-warning' },
   FJ: { label: 'Falta Justificada', short: '📝', className: 'badge-info' },
   FI: { label: 'Falta Injustificada', short: '❌', className: 'badge-danger' },
   A: { label: 'Ausente', short: '❌', className: 'badge-danger' },
@@ -496,10 +496,10 @@ const DocenteAsistencias = () => {
                           className="asistencia-select"
                           aria-label={`Estado de asistencia para ${estudiante.nombres} ${estudiante.apellidos}`}
                         >
-                          <option value="P">✅ Presente</option>
-                          <option value="T">⏰ Tardía</option>
-                          <option value="FJ">📝 Falta Justificada</option>
-                          <option value="FI">❌ Falta Injustificada</option>
+                          <option value="P">✅ Present</option>
+                          <option value="T">⏰ late arrivals</option>
+                          <option value="FJ">📝 Excused Absence</option>
+                          <option value="FI">❌ Unjustified absence</option>
                           <option value="O">💻 Online</option>
                         </select>
                       </td>

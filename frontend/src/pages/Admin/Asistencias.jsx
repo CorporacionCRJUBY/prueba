@@ -140,12 +140,12 @@ const PlanillaView = () => {
     );
   }, [estudiantes, filterText]);
 
-  const tipoLabels = { P: 'Presente', T: 'Tardía', FJ: 'Falta Just.', FI: 'Falta Injust.' };
+  const tipoLabels = { P: 'Present', T: 'late arrivals', FJ: 'Excused absence..', FI: 'unexcused absence' };
   const tipoConfig = {
-    P: { label: 'Presente', icon: '✅', color: '#10b981', bg: '#ecfdf5', border: '#10b981' },
-    T: { label: 'Tardía', icon: '⏰', color: '#f59e0b', bg: '#fffbeb', border: '#f59e0b' },
-    FJ: { label: 'Falta Just.', icon: '📝', color: '#3b82f6', bg: '#eff6ff', border: '#3b82f6' },
-    FI: { label: 'Falta Injust.', icon: '❌', color: '#ef4444', bg: '#fef2f2', border: '#ef4444' },
+    P: { label: 'Present', icon: '✅', color: '#10b981', bg: '#ecfdf5', border: '#10b981' },
+    T: { label: 'late arrivals', icon: '⏰', color: '#f59e0b', bg: '#fffbeb', border: '#f59e0b' },
+    FJ: { label: 'Excused absence.', icon: '📝', color: '#3b82f6', bg: '#eff6ff', border: '#3b82f6' },
+    FI: { label: 'unexcused absence', icon: '❌', color: '#ef4444', bg: '#fef2f2', border: '#ef4444' },
   };
 
   if (loading && !selectedCurso) {
