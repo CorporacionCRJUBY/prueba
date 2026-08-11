@@ -1,10 +1,15 @@
+# ============================================
+# NORMALIZACIÓN DE FINALES DE LÍNEA
+# ============================================
 # Normaliza los finales de línea a LF para todo el código del proyecto,
 # sin importar el sistema operativo de quien hace commit (Windows/Mac/Linux).
 # Esto evita diffs gigantes donde TODO un archivo aparece "modificado"
 # solo porque cambió CRLF <-> LF, sin cambios reales de contenido.
 * text=auto eol=lf
 
-# Binarios: nunca tocar sus bytes
+# ============================================
+# ARCHIVOS BINARIOS (nunca tocar sus bytes)
+# ============================================
 *.png binary
 *.jpg binary
 *.jpeg binary
@@ -15,3 +20,53 @@
 *.woff2 binary
 *.ttf binary
 *.eot binary
+*.pdf binary
+*.zip binary
+*.tar.gz binary
+*.mp4 binary
+*.mp3 binary
+*.mov binary
+*.avi binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+
+# ============================================
+# ARCHIVOS CON EXTENSIONES ESPECÍFICAS
+# ============================================
+# Markdown y documentación (mantener LF)
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+
+# Archivos de frontend (mantener LF)
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.html text eol=lf
+
+# Archivos de backend (mantener LF)
+*.py text eol=lf
+*.java text eol=lf
+*.rb text eol=lf
+*.go text eol=lf
+*.php text eol=lf
+
+# Archivos de configuración (mantener LF)
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+*.conf text eol=lf
+*.config text eol=lf
+*.ini text eol=lf
+*.properties text eol=lf
+
+# Archivos de base de datos SQL (mantener LF)
+*.sql text eol=lf

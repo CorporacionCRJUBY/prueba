@@ -1,29 +1,87 @@
-# Dependencias
+# ============================================
+# DEPENDENCIAS
+# ============================================
 node_modules/
 **/node_modules/
+.pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
 
-# # # Builds
+# ============================================
+# BUILDS Y ARCHIVOS DE COMPILACIÓN
+# ============================================
+# Frontend
+dist/
+dist-ssr/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
 
- frontend/dist-ssr/
+# Backend (si usas compilación)
+build/
+*.class
+*.pyc
+__pycache__/
 
-# Variables de entorno (NUNCA subir secretos reales)
+# ============================================
+# VARIABLES DE ENTORNO (NUNCA SUBIR SECRETOS)
+# ============================================
 .env
- .env.local
- .env.*.local
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
 backend/.env
+backend/.env.*
 frontend/.env
+frontend/.env.*
 frontend/.env.production
 
-# Logs
+# ============================================
+# ARCHIVOS DE LOGS
+# ============================================
+logs/
 *.log
- npm-debug.log*
+npm-debug.log*
+pnpm-debug.log*
 
-# Sistema / editor
+# ============================================
+# SISTEMA / EDITOR
+# ============================================
 .DS_Store
 .vscode/
 .idea/
 *.swp
+*.swo
+*~
+Thumbs.db
+desktop.ini
 
-# Uploads locales del backend (contenido subido por usuarios en demo)
+# ============================================
+# UPLOADS Y ARCHIVOS SUBIDOS POR USUARIOS
+# ============================================
 backend/uploads/*
 !backend/uploads/.gitignore
+
+# ============================================
+# CACHÉ Y ARCHIVOS TEMPORALES
+# ============================================
+.cache/
+.parcel-cache/
+.eslintcache
+*.tsbuildinfo
+.tmp/
+temp/
+
+# ============================================
+# TESTING / COBERTURA
+# ============================================
+coverage/
+.nyc_output/
+*.test.js
+*.spec.js
+jest.config.js
