@@ -14,10 +14,13 @@ class EstudianteModel {
             SELECT e.*, 
                    g.nombre as grado_nombre, 
                    s.nombre as seccion_nombre,
-                   s.letra as seccion_letra
+                   s.letra as seccion_letra,
+                   sc.nombre as sucursal_nombre,
+                   sc.zona as sucursal_zona
             FROM estudiantes e
             LEFT JOIN grados g ON e.grado_id = g.id
             LEFT JOIN secciones s ON e.seccion_id = s.id
+            LEFT JOIN sucursales sc ON e.sucursal_id = sc.id
             WHERE e.activo = 1
         `;
         const params = [];
@@ -83,10 +86,13 @@ class EstudianteModel {
                 SELECT e.*, 
                        g.nombre as grado_nombre, 
                        s.nombre as seccion_nombre,
-                       s.letra as seccion_letra
+                       s.letra as seccion_letra,
+                       sc.nombre as sucursal_nombre,
+                       sc.zona as sucursal_zona
                 FROM estudiantes e
                 LEFT JOIN grados g ON e.grado_id = g.id
                 LEFT JOIN secciones s ON e.seccion_id = s.id
+                LEFT JOIN sucursales sc ON e.sucursal_id = sc.id
                 WHERE e.id = ? AND e.activo = 1
             `;
 
@@ -136,6 +142,62 @@ class EstudianteModel {
         return rows[0] || null;
     }
 
+    /**
+     * Busca estudiantes por número de documento del encargado/tutor.
+     * Devuelve todos los estudiantes asociados a ese tutor.
+     */
+    static async findByEncargadoDocumento(documento) {
+        const query = `
+            SELECT e.*, 
+                   g.nombre as grado_nombre, 
+                   s.nombre as seccion_nombre,
+                   s.letra as seccion_letra,
+                   sc.nombre as sucursal_nombre,
+                   sc.zona as sucursal_zona
+            FROM estudiantes e
+            LEFT JOIN grados g ON e.grado_id = g.id
+            LEFT JOIN secciones s ON e.seccion_id = s.id
+            LEFT JOIN sucursales sc ON e.sucursal_id = sc.id
+            WHERE e.encargado_documento_numero = ? AND e.activo = 1
+            ORDER BY e.apellidos, e.nombres
+        `;
+        const [rows] = await promisePool.query(query, [documento]);
+        return rows;
+    }
+
+    /**
+     * Busca estudiantes cuyo encargado coincide con un término de búsqueda
+     * (nombre, apellido, documento o teléfono).
+     */
+    static async searchTutores(search) {
+        const term = `%${search}%`;
+        const query = `
+            SELECT DISTINCT
+                e.encargado_nombre,
+                e.encargado_apellidos,
+                e.encargado_parentesco,
+                e.encargado_telefono,
+                e.encargado_email,
+                e.encargado_direccion,
+                e.encargado_ocupacion,
+                e.encargado_documento_tipo,
+                e.encargado_documento_numero
+            FROM estudiantes e
+            WHERE e.activo = 1
+              AND (
+                e.encargado_nombre LIKE ? OR
+                e.encargado_apellidos LIKE ? OR
+                e.encargado_documento_numero LIKE ? OR
+                e.encargado_telefono LIKE ? OR
+                e.encargado_email LIKE ?
+              )
+            ORDER BY e.encargado_apellidos, e.encargado_nombre
+            LIMIT 50
+        `;
+        const [rows] = await promisePool.query(query, [term, term, term, term, term]);
+        return rows;
+    }
+
     static async create(data) {
         const {
             codigo,
@@ -173,6 +235,9 @@ class EstudianteModel {
             encargado_ocupacion,
             encargado_documento_tipo,
             encargado_documento_numero,
+            encargado_foto_frontal,
+            encargado_foto_posterior,
+            sucursal_id,
             observaciones_generales,
         } = data;
 
@@ -185,8 +250,9 @@ class EstudianteModel {
              madre_nombre, madre_apellidos, madre_telefono, madre_email, madre_ocupacion,
              encargado_nombre, encargado_apellidos, encargado_parentesco, encargado_telefono, encargado_email,
              encargado_direccion, encargado_ocupacion, encargado_documento_tipo, encargado_documento_numero,
+             encargado_foto_frontal, encargado_foto_posterior, sucursal_id,
              observaciones_generales)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
         const [result] = await promisePool.query(query, [
             codigo,
@@ -224,6 +290,9 @@ class EstudianteModel {
             encargado_ocupacion || null,
             encargado_documento_tipo || null,
             encargado_documento_numero || null,
+            encargado_foto_frontal || null,
+            encargado_foto_posterior || null,
+            sucursal_id || null,
             observaciones_generales || null,
         ]);
         return result.insertId;
@@ -269,6 +338,9 @@ class EstudianteModel {
             'encargado_ocupacion',
             'encargado_documento_tipo',
             'encargado_documento_numero',
+            'encargado_foto_frontal',
+            'encargado_foto_posterior',
+            'sucursal_id',
             'observaciones_generales',
         ];
 

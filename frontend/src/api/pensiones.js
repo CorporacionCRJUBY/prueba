@@ -1,4 +1,11 @@
-// src/api/pensiones.js
+/**
+ * ============================================
+ * PENSIONES · API de pensiones y cuotas
+ * ============================================
+ * Servicio de cliente para el recurso /pensiones.
+ * Operaciones CRUD + gestión de cuotas + generación masiva.
+ */
+
 import api from './axios';
 
 export default {

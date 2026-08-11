@@ -1,29 +1,30 @@
-# Dependencias
-node_modules/
-**/node_modules/
+# # Dependencias
+# node_modules/
+# **/node_modules/
 
-# Builds
+# # Builds
 
-frontend/dist-ssr/
+# frontend/dist-ssr/
 
-# Variables de entorno (NUNCA subir secretos reales)
-.env
-.env.local
-.env.*.local
-backend/.env
-frontend/.env
-frontend/.env.production
+# # Variables de entorno (NUNCA subir secretos reales)
+# .env
+# .env.local
+# .env.*.local
+# backend/.env
+# frontend/.env
+# frontend/.env.production
 
-# Logs
-*.log
-npm-debug.log*
+# # Logs
+# *.log
+# npm-debug.log*
 
-# Sistema / editor
-.DS_Store
-.vscode/
-.idea/
-*.swp
+# # Sistema / editor
+# .DS_Store
+# .vscode/
+# .idea/
+# *.swp
 
-# Uploads locales del backend (contenido subido por usuarios en demo)
-backend/uploads/*
-!backend/uploads/.gitignore
+# # Uploads locales del backend (contenido subido por usuarios en demo)
+# backend/uploads/*
+# !backend/uploads/.gitignore
+node_modules

@@ -1,4 +1,13 @@
-// src/api/axios.js
+/**
+ * ============================================
+ * AXIOS · Instancia central de HTTP
+ * ============================================
+ * Crea y exporta la instancia de axios compartida por toda la app.
+ * Interceptor de petición: inyecta Bearer token + logs en DEV.
+ * Interceptor de respuesta: normaliza errores (401/400/404/403/500),
+ * auto-logout en 401, y formato de error unificado {success, message}.
+ */
+
 import axios from 'axios';
 import { API_CONFIG } from './config.js';
 import browserAdapter from './browserAdapter.js';

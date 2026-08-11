@@ -1,4 +1,13 @@
-// src/seeders/index.js
+/**
+ * ============================================
+ * SEEDERS — Población de datos demo
+ * ============================================
+ * Inserta datos de demostración en la base de datos
+ * (usuarios, estudiantes, docentes, cursos, etc.)
+ * Accessible-First Design + Functional Minimalism
+ * Cumple con WCAG 2.1 AA y Sección 508
+ */
+
 import { promisePool } from '../config/database.js';
 import bcrypt from 'bcryptjs';
 

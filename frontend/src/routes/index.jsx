@@ -231,15 +231,6 @@ const AppRoutes = () => {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      <style>{`
-        .loading-container {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          min-height: 100vh;
-          padding: var(--spacing-6);
-        }
-      `}</style>
     </Suspense>
   );
 };

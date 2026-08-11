@@ -1,4 +1,10 @@
-// src/api/helpers.js
+/**
+ * ============================================
+ * HELPERS · Utilidades de la capa de API
+ * ============================================
+ * Funciones auxiliares: buildQueryString (limpia params nulos),
+ * handleApiError (normaliza errores a formato unificado).
+ */
 
 export const buildQueryString = (params) => {
   const cleanParams = {};

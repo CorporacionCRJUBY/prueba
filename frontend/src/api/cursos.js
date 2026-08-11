@@ -1,4 +1,11 @@
-// src/api/cursos.js
+/**
+ * ============================================
+ * CURSOS · API de cursos académicos
+ * ============================================
+ * Servicio de cliente para el recurso /cursos.
+ * Operaciones CRUD + listado de estudiantes por curso.
+ */
+
 import api from './axios';
 
 export default {

@@ -100,30 +100,7 @@ const Register = () => {
           <p>El usuario ha sido creado correctamente.</p>
           <p className="redirect-text">Redirigiendo al login...</p>
         </div>
-        <style>{`
-          .register-success {
-            text-align: center;
-            padding: var(--spacing-4) 0;
-          }
-          .success-icon {
-            font-size: var(--text-5xl);
-            margin-bottom: var(--spacing-4);
-          }
-          .register-success h2 {
-            font-size: var(--text-xl);
-            color: var(--text-primary);
-            margin: 0 0 var(--spacing-2);
-          }
-          .register-success p {
-            color: var(--text-secondary);
-            margin: 0;
-          }
-          .redirect-text {
-            font-size: var(--text-sm);
-            color: var(--text-secondary);
-            margin-top: var(--spacing-4);
-          }
-        `}</style>
+        
       </AuthLayout>
     );
   }
@@ -226,37 +203,6 @@ const Register = () => {
         </p>
       </div>
 
-      <style>{`
-        .register-form {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-4);
-        }
-        .form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-4);
-        }
-        .auth-footer {
-          margin-top: var(--spacing-4);
-          text-align: center;
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-        }
-        .auth-footer a {
-          color: var(--primary-500);
-          text-decoration: none;
-          font-weight: var(--font-weight-medium);
-        }
-        .auth-footer a:hover {
-          text-decoration: underline;
-        }
-        @media (max-width: 768px) {
-          .form-row {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
     </AuthLayout>
   );
 };

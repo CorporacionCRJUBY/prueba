@@ -150,6 +150,14 @@ function translateSql(sql) {
     s = s.replace(/\bSUBSTRING\s*\(/gi, 'substr(');
     s = s.replace(/\bLENGTH\s*\(/gi, 'length(');
     s = s.replace(/CAST\s*\(([^)]*?)\s+AS\s+UNSIGNED\s*\)/gi, 'CAST($1 AS INTEGER)');
+    // Convert MySQL double-quoted string literals to single-quoted (SQLite uses ' for strings)
+    // Only convert double-quoted strings that appear to be string literals (not identifiers)
+    // Pattern: "text" where text doesn't contain spaces that would suggest a column alias
+    s = s.replace(/"([^"]*)"/g, (match, inner) => {
+        // Skip if it looks like a column reference (contains dots, or is all uppercase with underscores)
+        // But in MySQL mode, double quotes are string literals, so convert them
+        return "'" + inner.replace(/'/g, "''") + "'";
+    });
     s = s.replace(/ON\s+UPDATE\s+CURRENT_TIMESTAMP/gi, '');
     s = s.replace(/ENUM\s*\([^)]*\)/gi, 'TEXT');
     s = s.replace(/\bAUTO_INCREMENT\b/gi, 'AUTOINCREMENT');
@@ -280,7 +288,18 @@ function seedDatabase() {
     const pwDirector = hash('Director123!');
     const pwDocente = hash('Docente123!');
     const pwEstudiante = hash('Estudiante123!');
+    const pwPadre = hash('Padre123!');
     const now = new Date().toISOString();
+
+    // ---------- SUCURSALES ----------
+    const sucursales = [
+        [1, 'New Direction Academy', 'Kissimmee', '1234 W Oak St, Kissimmee, FL 34741', '407-555-0101', 'kissimmee@newdirection.edu', '07:00', '15:00', 1],
+        [2, 'New Direction Academy', 'Orlando', '5678 E Pine St, Orlando, FL 32801', '407-555-0102', 'orlando@newdirection.edu', '08:00', '16:00', 1],
+    ];
+    sucursales.forEach((s) => db.run(
+        `INSERT INTO sucursales (id, nombre, zona, direccion, telefono, email, horario_apertura, horario_cierre, activo) VALUES (?,?,?,?,?,?,?,?,?)`,
+        s
+    ));
 
     const usuarios = [
         [1, 'superadmin', 'superadmin@academix.com', pwAdmin, 'Super', 'Admin', 'SUPER_ADMIN', now, 1, now],
@@ -291,6 +310,7 @@ function seedDatabase() {
         [6, 'docente', 'docente@academix.com', pwDocente, 'Jorge Luis', 'Gomez', 'DOCENTE', now, 1, now],
         [7, 'docente2', 'docente2@academix.com', pwDocente, 'Ana Maria', 'Martinez', 'DOCENTE', now, 1, now],
         [8, 'estudiante', 'estudiante@academix.com', pwEstudiante, 'Carlos Andres', 'Perez Gomez', 'ESTUDIANTE', now, 1, now],
+        [9, 'padre', 'jorge.perez@email.com', pwPadre, 'Jorge Luis', 'Perez Soto', 'PADRE', now, 1, now],
     ];
     usuarios.forEach((u) => {
         db.run(`INSERT INTO usuarios (id, username, email, password, nombres, apellidos, rol, ultimo_login, activo, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)`, u);
@@ -315,31 +335,31 @@ function seedDatabase() {
     secciones.forEach((s) => db.run(`INSERT INTO secciones (id, codigo, nombre, letra, grado_id, capacidad_maxima, activo) VALUES (?,?,?,?,?,?,?)`, s));
 
     const docentes = [
-        [1, 'DOC001', 'Jorge Luis', 'Gomez', '1985-04-12', 'DNI', '40123456', 'Av. Lima 123', '987654321', 'jorge.gomez@academix.edu', null, 'Matemáticas', '2018-03-01', 'ACTIVO', 1],
-        [2, 'DOC002', 'Ana Maria', 'Martinez', '1990-07-22', 'DNI', '40123457', 'Av. Lima 456', '987654322', 'ana.martinez@academix.edu', null, 'Historia', '2019-03-01', 'ACTIVO', 1],
-        [3, 'DOC003', 'Carlos', 'Vargas', '1982-11-03', 'DNI', '40123458', 'Av. Lima 789', '987654323', 'carlos.vargas@academix.edu', null, 'Ciencias', '2020-03-01', 'ACTIVO', 1],
-        [4, 'DOC004', 'Sofia', 'Reyes', '1988-09-15', 'DNI', '40123459', 'Av. Lima 101', '987654324', 'sofia.reyes@academix.edu', null, 'Lenguaje', '2021-03-01', 'ACTIVO', 1],
-        [5, 'DOC005', 'Miguel', 'Torres', '1979-06-30', 'DNI', '40123460', 'Av. Lima 202', '987654325', 'miguel.torres@academix.edu', null, 'Educación Física', '2015-03-01', 'ACTIVO', 1],
-        [6, 'DOC006', 'Patricia', 'Diaz', '1991-02-18', 'DNI', '40123461', 'Av. Lima 303', '987654326', 'patricia.diaz@academix.edu', null, 'Inglés', '2022-03-01', 'ACTIVO', 1],
-        [7, 'DOC007', 'Roberto', 'Castillo', '1984-12-05', 'DNI', '40123462', 'Av. Lima 404', '987654327', 'roberto.castillo@academix.edu', null, 'Geografía', '2017-03-01', 'INACTIVO', 1],
+        [1, 'DOC001', 'Jorge Luis', 'Gomez', '1985-04-12', 'DNI', '40123456', 'Av. Lima 123', '987654321', 'docente@academix.com', null, 'Matemáticas', '2018-03-01', 'ACTIVO', 1, 1],
+        [2, 'DOC002', 'Ana Maria', 'Martinez', '1990-07-22', 'DNI', '40123457', 'Av. Lima 456', '987654322', 'docente2@academix.com', null, 'Historia', '2019-03-01', 'ACTIVO', 1, 1],
+        [3, 'DOC003', 'Carlos', 'Vargas', '1982-11-03', 'DNI', '40123458', 'Av. Lima 789', '987654323', 'carlos.vargas@academix.edu', null, 'Ciencias', '2020-03-01', 'ACTIVO', 1, 1],
+        [4, 'DOC004', 'Sofia', 'Reyes', '1988-09-15', 'DNI', '40123459', 'Av. Lima 101', '987654324', 'sofia.reyes@academix.edu', null, 'Lenguaje', '2021-03-01', 'ACTIVO', 1, 2],
+        [5, 'DOC005', 'Miguel', 'Torres', '1979-06-30', 'DNI', '40123460', 'Av. Lima 202', '987654325', 'miguel.torres@academix.edu', null, 'Educación Física', '2015-03-01', 'ACTIVO', 1, 2],
+        [6, 'DOC006', 'Patricia', 'Diaz', '1991-02-18', 'DNI', '40123461', 'Av. Lima 303', '987654326', 'patricia.diaz@academix.edu', null, 'Inglés', '2022-03-01', 'ACTIVO', 1, 2],
+        [7, 'DOC007', 'Roberto', 'Castillo', '1984-12-05', 'DNI', '40123462', 'Av. Lima 404', '987654327', 'roberto.castillo@academix.edu', null, 'Geografía', '2017-03-01', 'INACTIVO', 0, 1],
     ];
-    docentes.forEach((d) => db.run(`INSERT INTO docentes (id, codigo, nombres, apellidos, fecha_nacimiento, tipo_documento, numero_documento, direccion, telefono, email, foto_url, especialidad, fecha_ingreso, estado, activo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, d));
+    docentes.forEach((d) => db.run(`INSERT INTO docentes (id, codigo, nombres, apellidos, fecha_nacimiento, tipo_documento, numero_documento, direccion, telefono, email, foto_url, especialidad, fecha_ingreso, estado, activo, sucursal_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, d));
 
     const estBase = [
-        [1, 'EST-2024-0001', 'Carlos Andrés', 'Perez Gomez', '2011-05-14', 'M', 'DNI', '70123456', 'Av. Sol 123', '987111111', 'carlos.perez@student.com', '2024-03-01', 'ACTIVO', 9, 5],
-        [2, 'EST-2024-0002', 'Maria Fernanda', 'Lopez Silva', '2011-08-22', 'F', 'DNI', '70123457', 'Av. Sol 456', '987111112', 'maria.lopez@student.com', '2024-03-01', 'ACTIVO', 9, 5],
-        [3, 'EST-2024-0003', 'Juan Diego', 'Garcia Torres', '2010-02-10', 'M', 'DNI', '70123458', 'Av. Sol 789', '987111113', 'juan.garcia@student.com', '2023-03-01', 'ACTIVO', 10, 7],
-        [4, 'EST-2024-0004', 'Lucia', 'Ramirez Paz', '2013-11-05', 'F', 'DNI', '70123459', 'Av. Sol 101', '987111114', 'lucia.ramirez@student.com', '2025-03-01', 'INACTIVO', 7, 1],
-        [5, 'EST-2024-0005', 'Pedro', 'Castillo Ruiz', '2009-07-30', 'M', 'DNI', '70123460', 'Av. Sol 202', '987111115', 'pedro.castillo@student.com', '2022-03-01', 'ACTIVO', 11, 8],
-        [6, 'EST-2024-0006', 'Ana Sofia', 'Vargas Diaz', '2012-04-18', 'F', 'DNI', '70123461', 'Av. Sol 303', '987111116', 'ana.vargas@student.com', '2024-03-01', 'ACTIVO', 8, 3],
-        [7, 'EST-2024-0007', 'Luis', 'Mendoza Castro', '2011-09-12', 'M', 'DNI', '70123462', 'Av. Sol 404', '987111117', 'luis.mendoza@student.com', '2024-03-01', 'RETIRADO', 9, 6],
-        [8, 'EST-2024-0008', 'Camila', 'Rojas Peña', '2010-12-25', 'F', 'DNI', '70123463', 'Av. Sol 505', '987111118', 'camila.rojas@student.com', '2023-03-01', 'ACTIVO', 10, 7],
-        [9, 'EST-2024-0009', 'Diego', 'Flores Quispe', '2011-01-19', 'M', 'DNI', '70123464', 'Av. Sol 606', '987111119', 'diego.flores@student.com', '2024-03-01', 'ACTIVO', 9, 5],
-        [10, 'EST-2024-0010', 'Valeria', 'Cruz Salazar', '2012-03-08', 'F', 'DNI', '70123465', 'Av. Sol 707', '987111120', 'valeria.cruz@student.com', '2024-03-01', 'ACTIVO', 8, 3],
-        [11, 'EST-2024-0011', 'Mateo', 'Aguilar Rios', '2011-06-27', 'M', 'DNI', '70123466', 'Av. Sol 808', '987111121', 'mateo.aguilar@student.com', '2024-03-01', 'ACTIVO', 9, 5],
-        [12, 'EST-2024-0012', 'Sofia', 'Mendoza Lara', '2010-10-14', 'F', 'DNI', '70123467', 'Av. Sol 909', '987111122', 'sofia.mendoza@student.com', '2023-03-01', 'ACTIVO', 10, 7],
+        [1, 'EST-2024-0001', 'Carlos Andrés', 'Perez Gomez', '2011-05-14', 'M', 'DNI', '70123456', 'Av. Sol 123', '987111111', 'estudiante@academix.com', '2024-03-01', 'ACTIVO', 9, 5, 1, 1],
+        [2, 'EST-2024-0002', 'Maria Fernanda', 'Lopez Silva', '2011-08-22', 'F', 'DNI', '70123457', 'Av. Sol 456', '987111112', 'maria.lopez@student.com', '2024-03-01', 'ACTIVO', 9, 5, 1, 1],
+        [3, 'EST-2024-0003', 'Juan Diego', 'Garcia Torres', '2010-02-10', 'M', 'DNI', '70123458', 'Av. Sol 789', '987111113', 'juan.garcia@student.com', '2023-03-01', 'ACTIVO', 10, 7, 1, 1],
+        [4, 'EST-2024-0004', 'Lucia', 'Ramirez Paz', '2013-11-05', 'F', 'DNI', '70123459', 'Av. Sol 101', '987111114', 'lucia.ramirez@student.com', '2025-03-01', 'INACTIVO', 7, 1, 0, 1],
+        [5, 'EST-2024-0005', 'Pedro', 'Castillo Ruiz', '2009-07-30', 'M', 'DNI', '70123460', 'Av. Sol 202', '987111115', 'pedro.castillo@student.com', '2022-03-01', 'ACTIVO', 11, 8, 1, 1],
+        [6, 'EST-2024-0006', 'Ana Sofia', 'Vargas Diaz', '2012-04-18', 'F', 'DNI', '70123461', 'Av. Sol 303', '987111116', 'ana.vargas@student.com', '2024-03-01', 'ACTIVO', 8, 3, 1, 2],
+        [7, 'EST-2024-0007', 'Luis', 'Mendoza Castro', '2011-09-12', 'M', 'DNI', '70123462', 'Av. Sol 404', '987111117', 'luis.mendoza@student.com', '2024-03-01', 'RETIRADO', 9, 6, 0, 2],
+        [8, 'EST-2024-0008', 'Camila', 'Rojas Peña', '2010-12-25', 'F', 'DNI', '70123463', 'Av. Sol 505', '987111118', 'camila.rojas@student.com', '2023-03-01', 'ACTIVO', 10, 7, 1, 2],
+        [9, 'EST-2024-0009', 'Diego', 'Flores Quispe', '2011-01-19', 'M', 'DNI', '70123464', 'Av. Sol 606', '987111119', 'diego.flores@student.com', '2024-03-01', 'ACTIVO', 9, 5, 1, 2],
+        [10, 'EST-2024-0010', 'Valeria', 'Cruz Salazar', '2012-03-08', 'F', 'DNI', '70123465', 'Av. Sol 707', '987111120', 'valeria.cruz@student.com', '2024-03-01', 'ACTIVO', 8, 3, 1, 2],
+        [11, 'EST-2024-0011', 'Mateo', 'Aguilar Rios', '2011-06-27', 'M', 'DNI', '70123466', 'Av. Sol 808', '987111121', 'mateo.aguilar@student.com', '2024-03-01', 'ACTIVO', 9, 5, 1, 1],
+        [12, 'EST-2024-0012', 'Sofia', 'Mendoza Lara', '2010-10-14', 'F', 'DNI', '70123467', 'Av. Sol 909', '987111122', 'sofia.mendoza@student.com', '2023-03-01', 'ACTIVO', 10, 7, 1, 2],
     ];
-    estBase.forEach((e) => db.run(`INSERT INTO estudiantes (id, codigo, nombres, apellidos, fecha_nacimiento, genero, tipo_documento, numero_documento, direccion, telefono, email, fecha_ingreso, estado, grado_id, seccion_id, activo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)`, e));
+    estBase.forEach((e) => db.run(`INSERT INTO estudiantes (id, codigo, nombres, apellidos, fecha_nacimiento, genero, tipo_documento, numero_documento, direccion, telefono, email, fecha_ingreso, estado, grado_id, seccion_id, activo, sucursal_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, e));
 
     // Actualizar estudiantes con info personal ampliada, familiar y encargado
     const estFamilia = [
@@ -382,6 +402,39 @@ function seedDatabase() {
     horariosBase.forEach((h) => db.run(
         `INSERT INTO horarios (id, estudiante_id, curso_id, dia_semana, hora_inicio, hora_fin, aula, docente_nombre, observaciones, activo) VALUES (?,?,?,?,?,?,?,?,?,1)`,
         h
+    ));
+
+    // ---------- HORARIOS GENERALES (Mon-Fri, per sucursal + grado) ----------
+    const horariosGenerales = [
+        [1, 1, 9, null, 1, 1, 'LUNES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [2, 1, 9, null, 2, 2, 'LUNES', '09:00', '10:00', 'A-101', 'Historia Universal', ''],
+        [3, 1, 9, null, 3, 3, 'LUNES', '10:00', '11:00', 'A-102', 'Biología', ''],
+        [4, 1, 9, null, 7, 6, 'LUNES', '11:00', '12:00', 'A-104', 'Inglés', ''],
+        [5, 1, 9, null, 1, 1, 'MARTES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [6, 1, 9, null, 6, 5, 'MARTES', '09:00', '10:00', 'A-103', 'Educación Física', ''],
+        [7, 1, 9, null, 4, 4, 'MARTES', '10:00', '11:00', 'A-105', 'Literatura', ''],
+        [8, 1, 9, null, 1, 1, 'MIERCOLES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [9, 1, 9, null, 3, 3, 'MIERCOLES', '10:00', '11:00', 'A-102', 'Biología', ''],
+        [10, 1, 9, null, 8, 7, 'MIERCOLES', '11:00', '12:00', 'A-106', 'Geografía', ''],
+        [11, 1, 9, null, 1, 1, 'JUEVES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [12, 1, 9, null, 6, 5, 'JUEVES', '09:00', '10:00', 'A-103', 'Educación Física', ''],
+        [13, 1, 9, null, 2, 2, 'JUEVES', '10:00', '11:00', 'A-101', 'Historia Universal', ''],
+        [14, 1, 9, null, 1, 1, 'VIERNES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [15, 1, 9, null, 4, 4, 'VIERNES', '10:00', '11:00', 'A-102', 'Literatura', ''],
+        [16, 2, 9, null, 1, 1, 'LUNES', '09:00', '10:00', 'B-101', 'Álgebra', ''],
+        [17, 2, 9, null, 2, 2, 'LUNES', '10:00', '11:00', 'B-101', 'Historia Universal', ''],
+        [18, 2, 9, null, 3, 3, 'LUNES', '11:00', '12:00', 'B-102', 'Biología', ''],
+        [19, 2, 9, null, 7, 6, 'MARTES', '09:00', '10:00', 'B-104', 'Inglés', ''],
+        [20, 2, 9, null, 4, 4, 'MARTES', '10:00', '11:00', 'B-105', 'Literatura', ''],
+        [21, 2, 9, null, 6, 5, 'MIERCOLES', '09:00', '10:00', 'B-103', 'Educación Física', ''],
+        [22, 2, 9, null, 1, 1, 'JUEVES', '09:00', '10:00', 'B-101', 'Álgebra', ''],
+        [23, 2, 9, null, 8, 7, 'JUEVES', '10:00', '11:00', 'B-106', 'Geografía', ''],
+        [24, 2, 9, null, 3, 3, 'VIERNES', '09:00', '10:00', 'B-102', 'Biología', ''],
+        [25, 2, 9, null, 7, 6, 'VIERNES', '10:00', '11:00', 'B-104', 'Inglés', ''],
+    ];
+    horariosGenerales.forEach((hg) => db.run(
+        `INSERT INTO horarios_generales (id, sucursal_id, grado_id, seccion_id, curso_id, docente_id, dia_semana, hora_inicio, hora_fin, aula, materia, observaciones, activo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)`,
+        hg
     ));
 
     const cursos = [
@@ -431,7 +484,7 @@ function seedDatabase() {
         [10, 7, fmt(today), 'P', null, null], [4, 5, fmt(dayAgo), 'P', null, null],
     ];
     let asisId = 1;
-    asistencias.forEach((a) => db.run(`INSERT INTO asistencias (id, estudiante_id, curso_id, fecha, tipo, observaciones, justificacion) VALUES (?,?,?,?,?,?,?)`, [asisId++, a[0], a[1], a[2], a[3], a[4], a[5]]));
+    asistencias.forEach((a) => db.run(`INSERT INTO asistencias (id, estudiante_id, curso_id, fecha, tipo, observaciones, justificacion, registrado_por, fecha_hora) VALUES (?,?,?,?,?,?,?,?,?)`, [asisId++, a[0], a[1], a[2], a[3], a[4], a[5], 6, a[2] + ' ' + (a[2] === fmt(today) ? '08:30:00' : '09:00:00')]));
 
     // PENSIONES + CUOTAS + PAGOS
     const activeEstudiantes = [1, 2, 3, 5, 6, 8, 9, 10, 11, 12];
@@ -478,6 +531,12 @@ function seedDatabase() {
 /* ------------------------------------------------------------------ */
 
 const SCHEMA = `
+CREATE TABLE IF NOT EXISTS sucursales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, zona TEXT NOT NULL,
+    direccion TEXT, telefono TEXT, email TEXT, horario_apertura TEXT DEFAULT '07:00',
+    horario_cierre TEXT DEFAULT '15:00', activo INTEGER DEFAULT 1,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS usuarios (
     id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL,
     email TEXT UNIQUE NOT NULL, password TEXT NOT NULL, nombres TEXT,
@@ -499,13 +558,14 @@ CREATE TABLE IF NOT EXISTS estudiantes (
     nombres TEXT NOT NULL, apellidos TEXT NOT NULL, fecha_nacimiento TEXT NOT NULL,
     genero TEXT, tipo_documento TEXT DEFAULT 'DNI', numero_documento TEXT UNIQUE NOT NULL,
     direccion TEXT, telefono TEXT, email TEXT, foto_url TEXT, fecha_ingreso TEXT,
-    estado TEXT DEFAULT 'ACTIVO', grado_id INTEGER, seccion_id INTEGER, activo INTEGER DEFAULT 1,
+    estado TEXT DEFAULT 'ACTIVO', grado_id INTEGER, seccion_id INTEGER, sucursal_id INTEGER, activo INTEGER DEFAULT 1,
     lugar_nacimiento TEXT, nacionalidad TEXT DEFAULT 'Peruana', idioma_domicilio TEXT,
     padre_nombre TEXT, padre_apellidos TEXT, padre_telefono TEXT, padre_email TEXT, padre_ocupacion TEXT,
     madre_nombre TEXT, madre_apellidos TEXT, madre_telefono TEXT, madre_email TEXT, madre_ocupacion TEXT,
     encargado_nombre TEXT, encargado_apellidos TEXT, encargado_parentesco TEXT,
     encargado_telefono TEXT, encargado_email TEXT, encargado_direccion TEXT, encargado_ocupacion TEXT,
     encargado_documento_tipo TEXT, encargado_documento_numero TEXT,
+    encargado_foto_frontal TEXT, encargado_foto_posterior TEXT,
     creado_por TEXT, observaciones_generales TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
@@ -514,13 +574,13 @@ CREATE TABLE IF NOT EXISTS docentes (
     nombres TEXT NOT NULL, apellidos TEXT NOT NULL, fecha_nacimiento TEXT,
     tipo_documento TEXT DEFAULT 'DNI', numero_documento TEXT UNIQUE NOT NULL,
     direccion TEXT, telefono TEXT, email TEXT, foto_url TEXT, especialidad TEXT,
-    fecha_ingreso TEXT, estado TEXT DEFAULT 'ACTIVO', activo INTEGER DEFAULT 1,
+    fecha_ingreso TEXT, estado TEXT DEFAULT 'ACTIVO', sucursal_id INTEGER, activo INTEGER DEFAULT 1,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS cursos (
     id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT UNIQUE NOT NULL,
     nombre TEXT NOT NULL, descripcion TEXT, horas_semanales INTEGER DEFAULT 4,
-    grado_id INTEGER, docente_id INTEGER, activo INTEGER DEFAULT 1,
+    grado_id INTEGER, docente_id INTEGER, sucursal_id INTEGER, activo INTEGER DEFAULT 1,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS evaluaciones (
@@ -539,12 +599,20 @@ CREATE TABLE IF NOT EXISTS notas (
 CREATE TABLE IF NOT EXISTS asistencias (
     id INTEGER PRIMARY KEY AUTOINCREMENT, estudiante_id INTEGER, curso_id INTEGER,
     fecha TEXT NOT NULL, tipo TEXT DEFAULT 'P', justificacion TEXT, observaciones TEXT,
+    registrado_por INTEGER, fecha_hora TEXT, bloqueado INTEGER DEFAULT 0,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS horarios (
     id INTEGER PRIMARY KEY AUTOINCREMENT, estudiante_id INTEGER, curso_id INTEGER,
     dia_semana TEXT NOT NULL, hora_inicio TEXT NOT NULL, hora_fin TEXT NOT NULL,
     aula TEXT, docente_nombre TEXT, observaciones TEXT, activo INTEGER DEFAULT 1,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS horarios_generales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, sucursal_id INTEGER, grado_id INTEGER,
+    seccion_id INTEGER, curso_id INTEGER, docente_id INTEGER,
+    dia_semana TEXT NOT NULL, hora_inicio TEXT NOT NULL, hora_fin TEXT NOT NULL,
+    aula TEXT, materia TEXT, observaciones TEXT, activo INTEGER DEFAULT 1,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS pensiones (

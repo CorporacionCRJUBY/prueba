@@ -210,45 +210,6 @@ const PagoForm = ({ onSuccess, onCancel }) => {
         </Button>
       </div>
 
-      <style>{`
-        .pago-form {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-4);
-        }
-        .form-section {
-          background: var(--bg-card);
-          border-radius: var(--radius-lg);
-          padding: var(--spacing-4);
-          border: 1px solid var(--border-color);
-        }
-        .form-section-title {
-          font-size: var(--text-sm);
-          font-weight: var(--font-weight-semibold);
-          color: var(--text-primary);
-          margin-bottom: var(--spacing-3);
-          padding-bottom: var(--spacing-2);
-          border-bottom: 1px solid var(--border-color);
-        }
-        .form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-4);
-        }
-        .form-actions {
-          display: flex;
-          justify-content: flex-end;
-          gap: var(--spacing-3);
-          margin-top: var(--spacing-4);
-          padding-top: var(--spacing-4);
-          border-top: 1px solid var(--border-color);
-        }
-        @media (max-width: 768px) {
-          .form-row {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
     </form>
   );
 };

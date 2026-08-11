@@ -51,13 +51,21 @@ router.put(
     asistenciaController.update
 );
 
+router.put(
+    '/:id/bloqueo',
+    auth,
+    authorize('SUPER_ADMIN'),
+    validateId,
+    asistenciaController.toggleBloqueo
+);
+
 // ============================================================
 // RUTAS DELETE
 // ============================================================
 router.delete(
     '/:id',
     auth,
-    authorize('SUPER_ADMIN', 'ADMIN'),
+    authorize('SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'DOCENTE'),
     validateId,
     asistenciaController.deleteAsistencia
 );

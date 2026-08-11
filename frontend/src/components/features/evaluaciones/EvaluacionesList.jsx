@@ -156,43 +156,6 @@ const EvaluacionesList = () => {
         />
       </Modal>
 
-      <style>{`
-        .page-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          margin-bottom: var(--spacing-6);
-          flex-wrap: wrap;
-          gap: var(--spacing-4);
-        }
-        .page-title {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-          margin: 0;
-        }
-        .page-subtitle {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin: var(--spacing-1) 0 0;
-        }
-        .page-actions {
-          display: flex;
-          gap: var(--spacing-3);
-          align-items: center;
-          flex-wrap: wrap;
-        }
-        @media (max-width: 768px) {
-          .page-header {
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .page-actions {
-            flex-direction: column;
-            align-items: stretch;
-          }
-        }
-      `}</style>
     </div>
   );
 };

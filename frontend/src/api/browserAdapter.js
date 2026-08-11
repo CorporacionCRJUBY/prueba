@@ -1,4 +1,13 @@
-// src/api/browserAdapter.js
+/**
+ * ============================================
+ * BROWSER ADAPTER · Adaptador axios en-navegador
+ * ============================================
+ * Adaptador personalizado de axios que intercepta TODAS las peticiones
+ * y las resuelve localmente usando browserApi.js (SQLite WASM).
+ * El frontend funciona como sitio estático 100% autocontenido,
+ * sin necesidad de un backend expuesto públicamente.
+ */
+
 // Adaptador personalizado de axios que intercepta TODAS las peticiones
 // y las resuelve localmente en el navegador usando browserApi.js (SQLite WASM).
 // De esta forma el frontend funciona como sitio estático 100% autocontenido

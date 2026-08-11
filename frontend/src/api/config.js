@@ -1,4 +1,11 @@
-// src/api/config.js
+/**
+ * ============================================
+ * CONFIG · Configuración central de la API
+ * ============================================
+ * Define la URL base de la API, timeouts y endpoints canónicos.
+ * Resuelve automáticamente la baseURL según el entorno
+ * (VITE_API_URL o relativa /api).
+ */
 
 // Puerto donde corre el backend (Express). Si lo cambias en backend/.env,
 // cambialo también acá o usá VITE_API_URL para no depender de esto.

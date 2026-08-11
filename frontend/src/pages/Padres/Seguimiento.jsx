@@ -8,6 +8,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth';
+import { useI18n } from '../../i18n/I18nContext';
 import Card from '../../components/common/Card';
 import KpiCard from '../../components/features/dashboard/KpiCard';
 import Spinner from '../../components/common/Spinner';
@@ -15,6 +16,7 @@ import toast from 'react-hot-toast';
 
 const PadresSeguimiento = () => {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [children, setChildren] = useState([]);
   const [selectedChild, setSelectedChild] = useState(null);
@@ -33,29 +35,29 @@ const PadresSeguimiento = () => {
         setSelectedChild(childrenData[0]);
 
         setNotas([
-          { curso: 'Matemática', nota: 17, estado: 'Aprobado', bimestre: 'I' },
-          { curso: 'Comunicación', nota: 16, estado: 'Aprobado', bimestre: 'I' },
-          { curso: 'Ciencia', nota: 18, estado: 'Aprobado', bimestre: 'I' },
-          { curso: 'Historia', nota: 15, estado: 'Aprobado', bimestre: 'I' },
-          { curso: 'Arte', nota: 14, estado: 'Aprobado', bimestre: 'I' },
-          { curso: 'Inglés', nota: 12, estado: 'En recuperación', bimestre: 'I' },
+          { curso: t('padre.math'), nota: 17, estado: 'Aprobado', bimestre: 'I' },
+          { curso: t('padre.communication'), nota: 16, estado: 'Aprobado', bimestre: 'I' },
+          { curso: t('padre.science'), nota: 18, estado: 'Aprobado', bimestre: 'I' },
+          { curso: t('padre.history'), nota: 15, estado: 'Aprobado', bimestre: 'I' },
+          { curso: t('padre.art'), nota: 14, estado: 'Aprobado', bimestre: 'I' },
+          { curso: t('padre.english'), nota: 12, estado: 'En recuperación', bimestre: 'I' },
         ]);
 
         setAsistencias([
-          { fecha: '2025-03-10', curso: 'Matemática', estado: 'Presente' },
-          { fecha: '2025-03-10', curso: 'Comunicación', estado: 'Presente' },
-          { fecha: '2025-03-11', curso: 'Ciencia', estado: 'Tardanza' },
-          { fecha: '2025-03-11', curso: 'Historia', estado: 'Presente' },
+          { fecha: '2025-03-10', curso: t('padre.math'), estado: 'Presente' },
+          { fecha: '2025-03-10', curso: t('padre.communication'), estado: 'Presente' },
+          { fecha: '2025-03-11', curso: t('padre.science'), estado: 'Tardía' },
+          { fecha: '2025-03-11', curso: t('padre.history'), estado: 'Presente' },
         ]);
       } catch (error) {
         console.error('Error al cargar datos:', error);
-        toast.error('Error al cargar datos');
+        toast.error(t('padre.errorLoad'));
       } finally {
         setLoading(false);
       }
     };
     loadData();
-  }, [user]);
+  }, [user, t]);
 
   const calcularPromedio = () => {
     const notasValidas = notas.filter(n => n.nota !== null);
@@ -72,15 +74,23 @@ const PadresSeguimiento = () => {
   };
 
   const getNotaStatus = (nota) => {
-    if (nota >= 13) {return { label: 'Aprobado', className: 'badge-success' };}
-    if (nota >= 11) {return { label: 'Recuperación', className: 'badge-warning' };}
-    return { label: 'Desaprobado', className: 'badge-danger' };
+    if (nota >= 13) {return { label: t('padre.approvedStatus'), className: 'badge-success' };}
+    if (nota >= 11) {return { label: t('padre.recoveryStatus'), className: 'badge-warning' };}
+    return { label: t('padre.failedStatus'), className: 'badge-danger' };
+  };
+
+  const translateAttendanceStatus = (estado) => {
+    if (estado === 'Presente') {return t('padre.present');}
+    if (estado === 'Tardía') {return t('padre.late');}
+    if (estado === 'Falta Justificada') {return t('padre.excusedAbsence');}
+    if (estado === 'Falta Injustificada') {return t('padre.unexcusedAbsence');}
+    return estado;
   };
 
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
-        <Spinner size="lg" label="Cargando seguimiento..." />
+        <Spinner size="lg" label={t('padre.loadingPanel')} />
       </div>
     );
   }
@@ -91,8 +101,8 @@ const PadresSeguimiento = () => {
     <div className="padres-seguimiento fade-in">
       <div className="page-header">
         <div>
-          <h1 className="page-title">📊 Seguimiento Académico</h1>
-          <p className="page-subtitle">Monitoreo del rendimiento de tus hijos</p>
+          <h1 className="page-title">📊 {t('padre.academicTracking')}</h1>
+          <p className="page-subtitle">{t('padre.trackingDesc')}</p>
         </div>
       </div>
 
@@ -103,9 +113,8 @@ const PadresSeguimiento = () => {
             className={`child-btn ${selectedChild?.id === child.id ? 'active' : ''}`}
             onClick={() => {
               setSelectedChild(child);
-              // Aquí se cargarían los datos del hijo seleccionado
             }}
-            aria-label={`Seleccionar ${child.nombres} ${child.apellidos}`}
+            aria-label={t('padre.selectChild').replace('{name}', `${child.nombres} ${child.apellidos}`)}
           >
             {child.nombres} {child.apellidos}
           </button>
@@ -115,50 +124,50 @@ const PadresSeguimiento = () => {
       {selectedChild && (
         <>
           <div className="info-grid">
-            <Card title="👤 Información del Estudiante" className="info-card">
+            <Card title={`👤 ${t('padre.studentInfo')}`} className="info-card">
               <div className="info-list">
-                <div><strong>Nombre:</strong> {selectedChild.nombres} {selectedChild.apellidos}</div>
-                <div><strong>Grado:</strong> {selectedChild.grado}</div>
-                <div><strong>Sección:</strong> {selectedChild.seccion}</div>
+                <div><strong>{t('padre.name')}</strong> {selectedChild.nombres} {selectedChild.apellidos}</div>
+                <div><strong>{t('padre.grade')}</strong> {selectedChild.grado}</div>
+                <div><strong>{t('padre.section')}</strong> {selectedChild.seccion}</div>
                 <div>
-                  <strong>Estado:</strong> 
+                  <strong>{t('padre.status')}</strong> 
                   <span className={`badge ${promedio >= 13 ? 'badge-success' : 'badge-warning'}`}>
-                    {promedio >= 13 ? 'Regular' : 'En recuperación'}
+                    {promedio >= 13 ? t('padre.regular') : t('padre.recovery')}
                   </span>
                 </div>
               </div>
             </Card>
 
-            <Card title="📈 Resumen Académico" className="info-card">
+            <Card title={`📈 ${t('padre.academicSummary')}`} className="info-card">
               <div className="resumen-stats">
                 <div className="resumen-stat">
                   <div className="resumen-value">{promedio.toFixed(1)}</div>
-                  <div className="resumen-label">Promedio</div>
+                  <div className="resumen-label">{t('padre.avg')}</div>
                 </div>
                 <div className="resumen-stat">
                   <div className="resumen-value">{notas.filter(n => n.estado === 'Aprobado').length}</div>
-                  <div className="resumen-label">Aprobados</div>
+                  <div className="resumen-label">{t('padre.approved')}</div>
                 </div>
                 <div className="resumen-stat">
                   <div className="resumen-value">{notas.filter(n => n.estado === 'En recuperación').length}</div>
-                  <div className="resumen-label">Recuperación</div>
+                  <div className="resumen-label">{t('padre.recoveryCount')}</div>
                 </div>
                 <div className="resumen-stat">
                   <div className="resumen-value">{notas.filter(n => n.estado === 'Desaprobado').length}</div>
-                  <div className="resumen-label">Desaprobados</div>
+                  <div className="resumen-label">{t('padre.failed')}</div>
                 </div>
               </div>
             </Card>
           </div>
 
-          <Card title="📝 Calificaciones por Curso" className="notas-card">
+          <Card title={`📝 ${t('padre.gradesByCourse')}`} className="notas-card">
             <div className="notas-list">
               {notas.map((nota, index) => {
                 const status = getNotaStatus(nota.nota);
                 return (
                   <div key={index} className="nota-item">
                     <div className="nota-curso">{nota.curso}</div>
-                    <div className="nota-bimestre">Bimestre {nota.bimestre}</div>
+                    <div className="nota-bimestre">{t('padre.bimester').replace('{n}', nota.bimestre)}</div>
                     <div className="nota-valor" style={{ color: getNotaColor(nota.nota) }}>
                       {nota.nota}
                     </div>
@@ -171,7 +180,7 @@ const PadresSeguimiento = () => {
             </div>
           </Card>
 
-          <Card title="✅ Últimas Asistencias" className="asistencias-card">
+          <Card title={`✅ ${t('padre.recentAttendance')}`} className="asistencias-card">
             <div className="asistencias-list">
               {asistencias.map((asistencia, index) => (
                 <div key={index} className="asistencia-item">
@@ -180,277 +189,32 @@ const PadresSeguimiento = () => {
                     <div className="asistencia-fecha">{asistencia.fecha}</div>
                   </div>
                   <span className={`badge ${asistencia.estado === 'Presente' ? 'badge-success' : 'badge-warning'}`}>
-                    {asistencia.estado}
+                    {translateAttendanceStatus(asistencia.estado)}
                   </span>
                 </div>
               ))}
             </div>
           </Card>
 
-          <Card title="💡 Recomendaciones" className="recomendaciones-card">
+          <Card title={`💡 ${t('padre.recommendations')}`} className="recomendaciones-card">
             <div className="recomendacion fortaleza">
               <div className="recomendacion-icon">✅</div>
               <div>
-                <div className="recomendacion-titulo">Fortalezas</div>
-                <p>{selectedChild.nombres} tiene un buen rendimiento en Matemática, Ciencia y Comunicación.</p>
+                <div className="recomendacion-titulo">{t('padre.strengths')}</div>
+                <p>{t('padre.strengthsDesc').replace('{name}', selectedChild.nombres)}</p>
               </div>
             </div>
             <div className="recomendacion mejora">
               <div className="recomendacion-icon">📈</div>
               <div>
-                <div className="recomendacion-titulo">Áreas de mejora</div>
-                <p>Se recomienda reforzar los temas de Historia e Inglés. Programar sesiones de estudio adicional.</p>
+                <div className="recomendacion-titulo">{t('padre.improvementAreas')}</div>
+                <p>{t('padre.improvementDesc')}</p>
               </div>
             </div>
           </Card>
         </>
       )}
 
-      <style>{`
-        .fade-in {
-          animation: fadeIn 0.4s ease;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .fade-in {
-            animation: none;
-          }
-        }
-        .padres-seguimiento {
-          padding: var(--spacing-6);
-        }
-        .page-header {
-          margin-bottom: var(--spacing-6);
-        }
-        .page-title {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-          margin: 0;
-        }
-        .page-subtitle {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin: var(--spacing-1) 0 0;
-        }
-        .child-selector {
-          display: flex;
-          gap: var(--spacing-2);
-          margin-bottom: var(--spacing-4);
-          flex-wrap: wrap;
-        }
-        .child-btn {
-          padding: var(--spacing-2) var(--spacing-4);
-          border: 2px solid var(--border-color);
-          border-radius: var(--radius-md);
-          background: var(--bg-card);
-          cursor: pointer;
-          font-family: var(--font-family);
-          font-size: var(--text-sm);
-          color: var(--text-primary);
-          transition: all 0.3s ease;
-          min-height: 44px;
-        }
-        .child-btn:focus-visible {
-          outline: 3px solid var(--primary-500);
-          outline-offset: 2px;
-        }
-        .child-btn.active {
-          border-color: var(--primary-500);
-          background: var(--primary-50);
-          font-weight: var(--font-weight-semibold);
-        }
-        .child-btn:hover:not(.active) {
-          background: var(--gray-50);
-        }
-        .info-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-4);
-          margin-bottom: var(--spacing-4);
-        }
-        .info-list {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-1);
-        }
-        .resumen-stats {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-3);
-        }
-        .resumen-stat {
-          text-align: center;
-          padding: var(--spacing-2);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-        }
-        .resumen-value {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-        }
-        .resumen-label {
-          font-size: var(--text-xs);
-          color: var(--text-secondary);
-        }
-        .notas-card,
-        .asistencias-card,
-        .recomendaciones-card {
-          margin-top: var(--spacing-4);
-        }
-        .notas-list {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-2);
-        }
-        .nota-item {
-          display: flex;
-          align-items: center;
-          gap: var(--spacing-3);
-          padding: var(--spacing-2) var(--spacing-3);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-        }
-        .nota-curso {
-          flex: 1;
-          font-weight: var(--font-weight-medium);
-          color: var(--text-primary);
-        }
-        .nota-bimestre {
-          font-size: var(--text-xs);
-          color: var(--text-secondary);
-        }
-        .nota-valor {
-          font-size: var(--text-lg);
-          font-weight: var(--font-weight-bold);
-          min-width: 36px;
-          text-align: center;
-        }
-        .asistencias-list {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-2);
-        }
-        .asistencia-item {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: var(--spacing-2) var(--spacing-3);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-        }
-        .asistencia-curso {
-          font-weight: var(--font-weight-medium);
-          color: var(--text-primary);
-        }
-        .asistencia-fecha {
-          font-size: var(--text-xs);
-          color: var(--text-secondary);
-        }
-        .recomendacion {
-          display: flex;
-          gap: var(--spacing-3);
-          padding: var(--spacing-3);
-          border-radius: var(--radius-md);
-          margin-bottom: var(--spacing-3);
-        }
-        .recomendacion:last-child {
-          margin-bottom: 0;
-        }
-        .recomendacion-icon {
-          font-size: var(--text-2xl);
-          flex-shrink: 0;
-        }
-        .recomendacion-titulo {
-          font-weight: var(--font-weight-semibold);
-          color: var(--text-primary);
-        }
-        .recomendacion p {
-          margin: var(--spacing-1) 0 0;
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-        }
-        .fortaleza {
-          background: var(--success-light);
-          border-left: 4px solid var(--success);
-        }
-        .mejora {
-          background: var(--warning-light);
-          border-left: 4px solid var(--warning);
-        }
-        .badge {
-          display: inline-block;
-          padding: 2px 10px;
-          border-radius: var(--radius-full);
-          font-size: var(--text-xs);
-          font-weight: var(--font-weight-medium);
-        }
-        .badge-success {
-          background: var(--success-light);
-          color: var(--success);
-        }
-        .badge-warning {
-          background: var(--warning-light);
-          color: var(--warning);
-        }
-        .badge-danger {
-          background: var(--error-light);
-          color: var(--error);
-        }
-        @media (max-width: 768px) {
-          .padres-seguimiento {
-            padding: var(--spacing-4);
-          }
-          .info-grid {
-            grid-template-columns: 1fr;
-          }
-          .resumen-stats {
-            grid-template-columns: 1fr 1fr;
-          }
-          .nota-item {
-            flex-wrap: wrap;
-            gap: var(--spacing-1);
-          }
-          .nota-curso {
-            flex: 1 1 100%;
-          }
-          .child-selector {
-            flex-direction: column;
-          }
-        }
-        @media (max-width: 480px) {
-          .resumen-stats {
-            grid-template-columns: 1fr 1fr;
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .child-btn {
-            transition: none;
-          }
-        }
-        @media (prefers-contrast: high) {
-          .child-btn {
-            border: 2px solid var(--text-secondary);
-          }
-          .child-btn.active {
-            border: 2px solid var(--text-primary);
-          }
-          .child-btn:focus-visible {
-            outline: 3px solid var(--text-primary);
-            outline-offset: 3px;
-          }
-          .fortaleza {
-            border-left: 4px solid var(--text-primary);
-          }
-          .mejora {
-            border-left: 4px solid var(--text-primary);
-          }
-        }
-      `}</style>
     </div>
   );
 };

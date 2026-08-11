@@ -62,7 +62,7 @@ const AsistenciasList = () => {
       render: (value) => {
         const tipos = {
           'P': { label: 'Presente', className: 'badge-success' },
-          'T': { label: 'Tardanza', className: 'badge-warning' },
+          'T': { label: 'Tardía', className: 'badge-warning' },
           'FJ': { label: 'Falta Justificada', className: 'badge-info' },
           'FI': { label: 'Falta Injustificada', className: 'badge-danger' }
         };
@@ -156,67 +156,6 @@ const AsistenciasList = () => {
         />
       </Modal>
 
-      <style>{`
-        .page-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          margin-bottom: var(--spacing-6);
-          flex-wrap: wrap;
-          gap: var(--spacing-4);
-        }
-        .page-title {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-          margin: 0;
-        }
-        .page-subtitle {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin: var(--spacing-1) 0 0;
-        }
-        .page-actions {
-          display: flex;
-          gap: var(--spacing-3);
-          align-items: center;
-          flex-wrap: wrap;
-        }
-        .filter-input {
-          padding: var(--spacing-2) var(--spacing-3);
-          border: 2px solid var(--border-color);
-          border-radius: var(--radius-md);
-          font-size: var(--text-sm);
-          background: var(--bg-input);
-          color: var(--text-primary);
-          min-height: 44px;
-        }
-        .filter-input:focus {
-          outline: none;
-          border-color: var(--primary-500);
-          box-shadow: 0 0 0 3px var(--primary-100);
-        }
-        .sr-only {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          padding: 0;
-          margin: -1px;
-          overflow: hidden;
-          clip: rect(0, 0, 0, 0);
-          border: 0;
-        }
-        @media (max-width: 768px) {
-          .page-header {
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .page-actions {
-            flex-direction: column;
-            align-items: stretch;
-          }
-        }
-      `}</style>
     </div>
   );
 };

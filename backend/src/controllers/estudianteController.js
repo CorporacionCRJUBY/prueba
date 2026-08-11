@@ -373,6 +373,62 @@ export const uploadFoto = async (req, res) => {
     }
 };
 
+/**
+ * Subir foto de cédula/ID del encargado (frontal o posterior).
+ * PUT /api/estudiantes/:id/encargado-foto
+ * Body: { lado: 'frontal' | 'posterior', foto: 'base64...' }
+ */
+export const uploadEncargadoFoto = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { lado, foto } = req.body;
+
+        const estudiante = await EstudianteModel.findById(id);
+        if (!estudiante) {
+            return res.status(404).json({
+                success: false,
+                message: 'Estudiante no encontrado'
+            });
+        }
+
+        if (!foto) {
+            return res.status(400).json({
+                success: false,
+                message: 'No se envió ninguna imagen'
+            });
+        }
+
+        if (!lado || !['frontal', 'posterior'].includes(lado)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Debe especificar el lado de la cédula: frontal o posterior'
+            });
+        }
+
+        const fieldName = `encargado_foto_${lado}`;
+        const fotoUrl = guardarFotoBase64({
+            base64Data: foto,
+            entidad: 'estudiantes',
+            id: `${id}_cedula_${lado}`,
+            req
+        });
+
+        await EstudianteModel.update(id, { [fieldName]: fotoUrl });
+
+        res.json({
+            success: true,
+            data: { [fieldName]: fotoUrl },
+            message: `Foto ${lado} de la cédula del encargado actualizada exitosamente`
+        });
+    } catch (error) {
+        console.error('❌ Error en uploadEncargadoFoto:', error);
+        res.status(400).json({
+            success: false,
+            message: error.message || 'Error al subir la foto de la cédula'
+        });
+    }
+};
+
 export default {
     getAll,
     getById,
@@ -383,4 +439,5 @@ export default {
     getExpediente,
     getSiguienteCodigo,
     uploadFoto,
+    uploadEncargadoFoto,
 };

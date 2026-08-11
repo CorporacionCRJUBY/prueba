@@ -68,8 +68,8 @@
 }
 
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 5px rgba(47, 84, 129, 0.3); }
-  50% { box-shadow: 0 0 20px rgba(47, 84, 129, 0.5); }
+  0%, 100% { box-shadow: 0 0 5px rgba(var(--primary-500-rgb), 0.3); }
+  50% { box-shadow: 0 0 20px rgba(var(--primary-500-rgb), 0.5); }
 }
 
 @keyframes bounceIn {
@@ -87,12 +87,12 @@
 /* ============================================================
    FONDO DINÁMICO DE LA PÁGINA
    ============================================================ */
-.admin-layout__content {
+.admin-content {
   background: var(--bg-page);
   position: relative;
 }
 
-.admin-layout__content::before {
+.admin-content::before {
   content: '';
   position: fixed;
   top: 0;
@@ -100,8 +100,8 @@
   right: 0;
   bottom: 0;
   background:
-    radial-gradient(circle at 10% 20%, rgba(47, 84, 129, 0.04) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(201, 169, 97, 0.04) 0%, transparent 40%);
+    radial-gradient(circle at 10% 20%, rgba(var(--primary-500-rgb), 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(var(--secondary-500-rgb), 0.04) 0%, transparent 40%);
   pointer-events: none;
   z-index: -1;
 }
@@ -134,7 +134,7 @@
 
 .stat-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 12px 30px rgba(var(--black-rgb), 0.12);
 }
 
 .stat-card:nth-child(1) { animation-delay: 0s; }
@@ -144,47 +144,31 @@
 .stat-card:nth-child(5) { animation-delay: 0.4s; }
 .stat-card:nth-child(6) { animation-delay: 0.5s; }
 
-.stat-card__value {
+.stat-value {
   animation: countUp 0.6s ease both;
   animation-delay: 0.3s;
 }
 
 /* Iconos dinámicos con gradiente */
-.stat-card__icon {
+.stat-icon {
   transition: transform 0.3s ease;
 }
 
-.stat-card:hover .stat-card__icon {
+.stat-card:hover .stat-icon {
   transform: scale(1.15) rotate(-5deg);
-}
-
-.stat-card__icon--primary {
-  background: linear-gradient(135deg, var(--primary-50), var(--primary-100));
-}
-
-.stat-card__icon--success {
-  background: linear-gradient(135deg, var(--success-light), #c8e6c9);
-}
-
-.stat-card__icon--warning {
-  background: linear-gradient(135deg, var(--warning-light), #ffe0b2);
-}
-
-.stat-card__icon--danger {
-  background: linear-gradient(135deg, var(--error-light), #ffcdd2);
 }
 
 /* ============================================================
    HEADER DINÁMICO
    ============================================================ */
-.admin-layout__header {
-  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card) 80%, rgba(250, 248, 243, 0.95) 100%);
+.admin-header {
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card) 80%, rgba(var(--secondary-500-rgb), 0.08) 100%);
   backdrop-filter: blur(10px);
   transition: box-shadow 0.3s ease;
 }
 
-.admin-layout__header:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+.admin-header:hover {
+  box-shadow: 0 4px 20px rgba(var(--black-rgb), 0.05);
 }
 
 /* ============================================================
@@ -218,7 +202,7 @@ button:not(:disabled):active {
   width: 0;
   height: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(var(--white-rgb), 0.3);
   transform: translate(-50%, -50%);
   transition: width 0.4s ease, height 0.4s ease;
 }
@@ -255,7 +239,7 @@ button:not(:disabled):active {
 
 .table thead th {
   background: linear-gradient(180deg, var(--primary-500), var(--primary-600));
-  color: #fff;
+  color: var(--text-inverse);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -274,15 +258,15 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--primary-500);
-  box-shadow: 0 0 0 4px rgba(47, 84, 129, 0.12);
+  box-shadow: 0 0 0 4px rgba(var(--primary-500-rgb), 0.12);
   transform: translateY(-1px);
 }
 
 /* ============================================================
    SIDEBAR DINÁMICO
    ============================================================ */
-.admin-layout__sidebar {
-  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card) 70%, rgba(250, 248, 243, 0.98) 100%);
+.sidebar {
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card) 70%, rgba(var(--secondary-500-rgb), 0.06) 100%);
 }
 
 /* Nav items con barra lateral animada */
@@ -401,7 +385,7 @@ textarea:focus {
 /* ============================================================
    PAGE TRANSITIONS
    ============================================================ */
-.admin-layout__content > * {
+.admin-content > * {
   animation: fadeInUp 0.4s ease both;
 }
 

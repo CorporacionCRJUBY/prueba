@@ -1,4 +1,12 @@
-// src/api/auth.js
+/**
+ * ============================================
+ * AUTH · Autenticación y gestión de sesión
+ * ============================================
+ * Servicio de cliente para /auth (login, registro, perfil, contraseña).
+ * Gestiona token JWT y datos de usuario en localStorage.
+ * Incluye helpers: isAuthenticated, getCurrentUser, getToken, logout.
+ */
+
 import api from './axios';
 
 const TOKEN_KEY = 'token';

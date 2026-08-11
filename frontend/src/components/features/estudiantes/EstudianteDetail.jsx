@@ -121,22 +121,6 @@ const EstudianteDetail = () => {
         </Card>
       </div>
 
-      <style>{`
-        .estudiante-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-5);
-        }
-        .info-grid {
-          display: grid;
-          gap: var(--spacing-2);
-        }
-        @media (max-width: 768px) {
-          .estudiante-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
     </div>
   );
 };

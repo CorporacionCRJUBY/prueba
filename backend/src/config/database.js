@@ -41,6 +41,20 @@ const promisePool = pool;
 /* ------------------------------------------------------------------ */
 
 const SCHEMA = `
+CREATE TABLE IF NOT EXISTS sucursales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(150) NOT NULL,
+    zona VARCHAR(100) NOT NULL,
+    direccion VARCHAR(255),
+    telefono VARCHAR(20),
+    email VARCHAR(100),
+    horario_apertura VARCHAR(10) DEFAULT '07:00',
+    horario_cierre VARCHAR(10) DEFAULT '15:00',
+    activo BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
@@ -117,12 +131,16 @@ CREATE TABLE IF NOT EXISTS estudiantes (
     encargado_ocupacion VARCHAR(100),
     encargado_documento_tipo VARCHAR(20),
     encargado_documento_numero VARCHAR(30),
+    encargado_foto_frontal TEXT,
+    encargado_foto_posterior TEXT,
+    sucursal_id INT,
     observaciones_generales TEXT,
     activo BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (grado_id) REFERENCES grados(id) ON DELETE SET NULL,
-    FOREIGN KEY (seccion_id) REFERENCES secciones(id) ON DELETE SET NULL
+    FOREIGN KEY (seccion_id) REFERENCES secciones(id) ON DELETE SET NULL,
+    FOREIGN KEY (sucursal_id) REFERENCES sucursales(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS docentes (
@@ -140,9 +158,11 @@ CREATE TABLE IF NOT EXISTS docentes (
     especialidad VARCHAR(100),
     fecha_ingreso DATE,
     estado ENUM('ACTIVO','INACTIVO','LICENCIA','RETIRADO') DEFAULT 'ACTIVO',
+    sucursal_id INT,
     activo BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (sucursal_id) REFERENCES sucursales(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS cursos (
@@ -153,11 +173,13 @@ CREATE TABLE IF NOT EXISTS cursos (
     horas_semanales INT DEFAULT 4,
     grado_id INT,
     docente_id INT,
+    sucursal_id INT,
     activo BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (grado_id) REFERENCES grados(id) ON DELETE SET NULL,
-    FOREIGN KEY (docente_id) REFERENCES docentes(id) ON DELETE SET NULL
+    FOREIGN KEY (docente_id) REFERENCES docentes(id) ON DELETE SET NULL,
+    FOREIGN KEY (sucursal_id) REFERENCES sucursales(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS evaluaciones (
@@ -199,9 +221,12 @@ CREATE TABLE IF NOT EXISTS asistencias (
     estudiante_id INT,
     curso_id INT,
     fecha DATE NOT NULL,
-    tipo ENUM('P','F','FI','FJ','T') DEFAULT 'P',
+    tipo ENUM('P','F','FI','FJ','T','O','U','E') DEFAULT 'P',
     justificacion TEXT,
     observaciones TEXT,
+    registrado_por INT,
+    fecha_hora DATETIME,
+    bloqueado BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (estudiante_id) REFERENCES estudiantes(id) ON DELETE CASCADE,
     FOREIGN KEY (curso_id) REFERENCES cursos(id) ON DELETE CASCADE
@@ -222,6 +247,29 @@ CREATE TABLE IF NOT EXISTS horarios (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (estudiante_id) REFERENCES estudiantes(id) ON DELETE CASCADE,
     FOREIGN KEY (curso_id) REFERENCES cursos(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS horarios_generales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sucursal_id INT,
+    grado_id INT,
+    seccion_id INT,
+    curso_id INT,
+    docente_id INT,
+    dia_semana ENUM('LUNES','MARTES','MIERCOLES','JUEVES','VIERNES') NOT NULL,
+    hora_inicio VARCHAR(10) NOT NULL,
+    hora_fin VARCHAR(10) NOT NULL,
+    aula VARCHAR(50),
+    materia VARCHAR(100),
+    observaciones TEXT,
+    activo BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (sucursal_id) REFERENCES sucursales(id) ON DELETE SET NULL,
+    FOREIGN KEY (grado_id) REFERENCES grados(id) ON DELETE SET NULL,
+    FOREIGN KEY (seccion_id) REFERENCES secciones(id) ON DELETE SET NULL,
+    FOREIGN KEY (curso_id) REFERENCES cursos(id) ON DELETE SET NULL,
+    FOREIGN KEY (docente_id) REFERENCES docentes(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS pensiones (
@@ -318,6 +366,19 @@ async function seedDatabase(connection) {
     const pwDirector = hash('Director123!');
     const pwDocente = hash('Docente123!');
     const pwEstudiante = hash('Estudiante123!');
+
+    // ---------- SUCURSALES ----------
+    const sucursales = [
+        [1, 'New Direction Academy', 'Kissimmee', '1234 W Oak St, Kissimmee, FL 34741', '407-555-0101', 'kissimmee@newdirection.edu', '07:00', '15:00', 1],
+        [2, 'New Direction Academy', 'Orlando', '5678 E Pine St, Orlando, FL 32801', '407-555-0102', 'orlando@newdirection.edu', '08:00', '16:00', 1],
+    ];
+    for (const s of sucursales) {
+        await connection.query(
+            `INSERT INTO sucursales (id, nombre, zona, direccion, telefono, email, horario_apertura, horario_cierre, activo)
+             VALUES (?,?,?,?,?,?,?,?,?)`,
+            s
+        );
+    }
 
     // ---------- USUARIOS ----------
     const usuarios = [
@@ -558,6 +619,44 @@ async function seedDatabase(connection) {
             `INSERT INTO horarios (id, estudiante_id, curso_id, dia_semana, hora_inicio, hora_fin, aula, docente_nombre, observaciones, activo)
              VALUES (?,?,?,?,?,?,?,?,?,1)`,
             h
+        );
+    }
+
+    // ---------- HORARIOS GENERALES (Mon-Fri, per sucursal + grado) ----------
+    const horariosGenerales = [
+        // Sucursal 1 (Kissimmee), Grado 9
+        [1, 1, 9, null, 1, 1, 'LUNES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [2, 1, 9, null, 2, 2, 'LUNES', '09:00', '10:00', 'A-101', 'Historia Universal', ''],
+        [3, 1, 9, null, 3, 3, 'LUNES', '10:00', '11:00', 'A-102', 'Biología', ''],
+        [4, 1, 9, null, 7, 6, 'LUNES', '11:00', '12:00', 'A-104', 'Inglés', ''],
+        [5, 1, 9, null, 1, 1, 'MARTES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [6, 1, 9, null, 6, 5, 'MARTES', '09:00', '10:00', 'A-103', 'Educación Física', ''],
+        [7, 1, 9, null, 4, 4, 'MARTES', '10:00', '11:00', 'A-105', 'Literatura', ''],
+        [8, 1, 9, null, 1, 1, 'MIERCOLES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [9, 1, 9, null, 3, 3, 'MIERCOLES', '10:00', '11:00', 'A-102', 'Biología', ''],
+        [10, 1, 9, null, 8, 7, 'MIERCOLES', '11:00', '12:00', 'A-106', 'Geografía', ''],
+        [11, 1, 9, null, 1, 1, 'JUEVES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [12, 1, 9, null, 6, 5, 'JUEVES', '09:00', '10:00', 'A-103', 'Educación Física', ''],
+        [13, 1, 9, null, 2, 2, 'JUEVES', '10:00', '11:00', 'A-101', 'Historia Universal', ''],
+        [14, 1, 9, null, 1, 1, 'VIERNES', '08:00', '09:00', 'A-101', 'Álgebra', ''],
+        [15, 1, 9, null, 4, 4, 'VIERNES', '10:00', '11:00', 'A-102', 'Literatura', ''],
+        // Sucursal 2 (Orlando), Grado 9 — different times
+        [16, 2, 9, null, 1, 1, 'LUNES', '09:00', '10:00', 'B-101', 'Álgebra', ''],
+        [17, 2, 9, null, 2, 2, 'LUNES', '10:00', '11:00', 'B-101', 'Historia Universal', ''],
+        [18, 2, 9, null, 3, 3, 'LUNES', '11:00', '12:00', 'B-102', 'Biología', ''],
+        [19, 2, 9, null, 7, 6, 'MARTES', '09:00', '10:00', 'B-104', 'Inglés', ''],
+        [20, 2, 9, null, 4, 4, 'MARTES', '10:00', '11:00', 'B-105', 'Literatura', ''],
+        [21, 2, 9, null, 6, 5, 'MIERCOLES', '09:00', '10:00', 'B-103', 'Educación Física', ''],
+        [22, 2, 9, null, 1, 1, 'JUEVES', '09:00', '10:00', 'B-101', 'Álgebra', ''],
+        [23, 2, 9, null, 8, 7, 'JUEVES', '10:00', '11:00', 'B-106', 'Geografía', ''],
+        [24, 2, 9, null, 3, 3, 'VIERNES', '09:00', '10:00', 'B-102', 'Biología', ''],
+        [25, 2, 9, null, 7, 6, 'VIERNES', '10:00', '11:00', 'B-104', 'Inglés', ''],
+    ];
+    for (const hg of horariosGenerales) {
+        await connection.query(
+            `INSERT INTO horarios_generales (id, sucursal_id, grado_id, seccion_id, curso_id, docente_id, dia_semana, hora_inicio, hora_fin, aula, materia, observaciones, activo)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)`,
+            hg
         );
     }
 

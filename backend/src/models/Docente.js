@@ -43,9 +43,12 @@ class DocenteModel {
     static async findById(id) {
         const query = `
             SELECT d.*, 
-                   COUNT(c.id) as cursos_asignados
+                   COUNT(c.id) as cursos_asignados,
+                   sc.nombre as sucursal_nombre,
+                   sc.zona as sucursal_zona
             FROM docentes d
             LEFT JOIN cursos c ON d.id = c.docente_id AND c.activo = 1
+            LEFT JOIN sucursales sc ON d.sucursal_id = sc.id
             WHERE d.id = ? AND d.activo = 1
             GROUP BY d.id
         `;
@@ -93,13 +96,14 @@ class DocenteModel {
             email,
             especialidad,
             fecha_ingreso,
+            sucursal_id,
         } = data;
 
         const query = `
             INSERT INTO docentes 
             (codigo, nombres, apellidos, fecha_nacimiento, tipo_documento, 
-             numero_documento, direccion, telefono, email, especialidad, fecha_ingreso)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             numero_documento, direccion, telefono, email, especialidad, fecha_ingreso, sucursal_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
         const [result] = await promisePool.query(query, [
             codigo,
@@ -113,6 +117,7 @@ class DocenteModel {
             email,
             especialidad,
             fecha_ingreso || new Date().toISOString().split('T')[0],
+            sucursal_id || null,
         ]);
         return result.insertId;
     }
@@ -133,6 +138,7 @@ class DocenteModel {
             'especialidad',
             'estado',
             'foto_url',
+            'sucursal_id',
         ];
 
         allowedFields.forEach((field) => {
@@ -183,6 +189,49 @@ class DocenteModel {
             WHERE c.docente_id = ? AND c.activo = 1
         `;
         const [rows] = await promisePool.query(query, [id]);
+        return rows;
+    }
+
+    /**
+     * Obtiene el usuario vinculado al docente (por email o número de documento).
+     */
+    static async getLinkedUser(id) {
+        const [docRows] = await promisePool.query(
+            'SELECT email, numero_documento FROM docentes WHERE id = ? AND activo = 1',
+            [id]
+        );
+        if (!docRows[0]) return null;
+
+        const doc = docRows[0];
+        const [userRows] = await promisePool.query(
+            'SELECT id, username, email, nombres, apellidos, rol, foto_url, activo, ultimo_login FROM usuarios WHERE email = ? OR username = ? LIMIT 1',
+            [doc.email, doc.numero_documento]
+        );
+        return userRows[0] || null;
+    }
+
+    /**
+     * Obtiene las asistencias registradas por el docente.
+     */
+    static async getAsistenciasRegistradas(docenteId, limit = 100) {
+        const query = `
+            SELECT a.*, 
+                   e.nombres as estudiante_nombres, 
+                   e.apellidos as estudiante_apellidos,
+                   e.codigo as estudiante_codigo,
+                   c.nombre as curso_nombre
+            FROM asistencias a
+            LEFT JOIN estudiantes e ON a.estudiante_id = e.id
+            LEFT JOIN cursos c ON a.curso_id = c.id
+            WHERE a.registrado_por IN (
+                SELECT u.id FROM usuarios u
+                INNER JOIN docentes d ON (u.email = d.email OR u.username = d.numero_documento)
+                WHERE d.id = ? AND d.activo = 1
+            )
+            ORDER BY a.fecha DESC, a.id DESC
+            LIMIT ?
+        `;
+        const [rows] = await promisePool.query(query, [docenteId, limit]);
         return rows;
     }
 }

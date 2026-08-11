@@ -191,14 +191,15 @@ class UsuarioModel {
 
 class EstudianteModel {
     static async findAll(filters = {}) {
-        let query = `SELECT e.*, g.nombre as grado_nombre, s.nombre as seccion_nombre, s.letra as seccion_letra FROM estudiantes e LEFT JOIN grados g ON e.grado_id = g.id LEFT JOIN secciones s ON e.seccion_id = s.id WHERE e.activo = 1`;
+        let query = `SELECT e.*, g.nombre as grado_nombre, s.nombre as seccion_nombre, s.letra as seccion_letra, sc.nombre as sucursal_nombre, sc.zona as sucursal_zona FROM estudiantes e LEFT JOIN grados g ON e.grado_id = g.id LEFT JOIN secciones s ON e.seccion_id = s.id LEFT JOIN sucursales sc ON e.sucursal_id = sc.id WHERE e.activo = 1`;
         const params = [];
         if (filters.search) {
-            query += ' AND (e.nombres LIKE ? OR e.apellidos LIKE ? OR e.codigo LIKE ? OR e.numero_documento LIKE ?)';
-            params.push(`%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`);
+            query += ' AND (e.nombres LIKE ? OR e.apellidos LIKE ? OR e.codigo LIKE ? OR e.numero_documento LIKE ? OR e.email LIKE ?)';
+            params.push(`%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`);
         }
         if (filters.grado_id) { query += ' AND e.grado_id = ?'; params.push(filters.grado_id); }
         if (filters.estado) { query += ' AND e.estado = ?'; params.push(filters.estado); }
+        if (filters.sucursal_id) { query += ' AND e.sucursal_id = ?'; params.push(filters.sucursal_id); }
         query += ' ORDER BY e.apellidos, e.nombres';
         if (filters.limit) { query += ' LIMIT ? OFFSET ?'; params.push(filters.limit, filters.offset || 0); }
         const [rows] = await promisePool.query(query, params);
@@ -217,7 +218,7 @@ class EstudianteModel {
         return rows[0].total;
     }
     static async findById(id) {
-        const query = `SELECT e.*, g.nombre as grado_nombre, s.nombre as seccion_nombre, s.letra as seccion_letra FROM estudiantes e LEFT JOIN grados g ON e.grado_id = g.id LEFT JOIN secciones s ON e.seccion_id = s.id WHERE e.id = ? AND e.activo = 1`;
+        const query = `SELECT e.*, g.nombre as grado_nombre, s.nombre as seccion_nombre, s.letra as seccion_letra, sc.nombre as sucursal_nombre, sc.zona as sucursal_zona FROM estudiantes e LEFT JOIN grados g ON e.grado_id = g.id LEFT JOIN secciones s ON e.seccion_id = s.id LEFT JOIN sucursales sc ON e.sucursal_id = sc.id WHERE e.id = ? AND e.activo = 1`;
         const [rows] = await promisePool.query(query, [id]);
         return rows[0] || null;
     }
@@ -238,20 +239,31 @@ class EstudianteModel {
         const [rows] = await promisePool.query('SELECT * FROM estudiantes WHERE numero_documento = ? AND activo = 1', [documento]);
         return rows[0] || null;
     }
+    static async findByEncargadoDocumento(documento) {
+        const [rows] = await promisePool.query(`SELECT e.*, g.nombre as grado_nombre, s.nombre as seccion_nombre, s.letra as seccion_letra, sc.nombre as sucursal_nombre, sc.zona as sucursal_zona FROM estudiantes e LEFT JOIN grados g ON e.grado_id = g.id LEFT JOIN secciones s ON e.seccion_id = s.id LEFT JOIN sucursales sc ON e.sucursal_id = sc.id WHERE e.encargado_documento_numero = ? AND e.activo = 1 ORDER BY e.apellidos, e.nombres`, [documento]);
+        return rows;
+    }
+    static async searchTutores(search) {
+        const term = `%${search}%`;
+        const [rows] = await promisePool.query(`SELECT DISTINCT e.encargado_nombre, e.encargado_apellidos, e.encargado_parentesco, e.encargado_telefono, e.encargado_email, e.encargado_direccion, e.encargado_ocupacion, e.encargado_documento_tipo, e.encargado_documento_numero FROM estudiantes e WHERE e.activo = 1 AND (e.encargado_nombre LIKE ? OR e.encargado_apellidos LIKE ? OR e.encargado_documento_numero LIKE ? OR e.encargado_telefono LIKE ? OR e.encargado_email LIKE ?) ORDER BY e.encargado_apellidos, e.encargado_nombre LIMIT 50`, [term, term, term, term, term]);
+        return rows;
+    }
     static async create(data) {
         const { codigo, nombres, apellidos, fecha_nacimiento, genero, tipo_documento, numero_documento, direccion, telefono, email, fecha_ingreso, grado_id, seccion_id,
             lugar_nacimiento, nacionalidad, idioma_domicilio,
             padre_nombre, padre_apellidos, padre_telefono, padre_email, padre_ocupacion,
             madre_nombre, madre_apellidos, madre_telefono, madre_email, madre_ocupacion,
             encargado_nombre, encargado_apellidos, encargado_parentesco, encargado_telefono, encargado_email, encargado_direccion, encargado_ocupacion, encargado_documento_tipo, encargado_documento_numero,
+            encargado_foto_frontal, encargado_foto_posterior, sucursal_id,
             observaciones_generales } = data;
         const [result] = await promisePool.query(
-            `INSERT INTO estudiantes (codigo, nombres, apellidos, fecha_nacimiento, genero, tipo_documento, numero_documento, direccion, telefono, email, fecha_ingreso, grado_id, seccion_id, lugar_nacimiento, nacionalidad, idioma_domicilio, padre_nombre, padre_apellidos, padre_telefono, padre_email, padre_ocupacion, madre_nombre, madre_apellidos, madre_telefono, madre_email, madre_ocupacion, encargado_nombre, encargado_apellidos, encargado_parentesco, encargado_telefono, encargado_email, encargado_direccion, encargado_ocupacion, encargado_documento_tipo, encargado_documento_numero, observaciones_generales) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO estudiantes (codigo, nombres, apellidos, fecha_nacimiento, genero, tipo_documento, numero_documento, direccion, telefono, email, fecha_ingreso, grado_id, seccion_id, lugar_nacimiento, nacionalidad, idioma_domicilio, padre_nombre, padre_apellidos, padre_telefono, padre_email, padre_ocupacion, madre_nombre, madre_apellidos, madre_telefono, madre_email, madre_ocupacion, encargado_nombre, encargado_apellidos, encargado_parentesco, encargado_telefono, encargado_email, encargado_direccion, encargado_ocupacion, encargado_documento_tipo, encargado_documento_numero, encargado_foto_frontal, encargado_foto_posterior, sucursal_id, observaciones_generales) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [codigo, nombres, apellidos, fecha_nacimiento, genero, tipo_documento || 'DNI', numero_documento, direccion, telefono, email, fecha_ingreso || new Date().toISOString().split('T')[0], grado_id, seccion_id,
             lugar_nacimiento || null, nacionalidad || 'Peruana', idioma_domicilio || null,
             padre_nombre || null, padre_apellidos || null, padre_telefono || null, padre_email || null, padre_ocupacion || null,
             madre_nombre || null, madre_apellidos || null, madre_telefono || null, madre_email || null, madre_ocupacion || null,
             encargado_nombre || null, encargado_apellidos || null, encargado_parentesco || null, encargado_telefono || null, encargado_email || null, encargado_direccion || null, encargado_ocupacion || null, encargado_documento_tipo || null, encargado_documento_numero || null,
+            encargado_foto_frontal || null, encargado_foto_posterior || null, sucursal_id || null,
             observaciones_generales || null]
         );
         return result.insertId;
@@ -264,6 +276,7 @@ class EstudianteModel {
             'padre_nombre', 'padre_apellidos', 'padre_telefono', 'padre_email', 'padre_ocupacion',
             'madre_nombre', 'madre_apellidos', 'madre_telefono', 'madre_email', 'madre_ocupacion',
             'encargado_nombre', 'encargado_apellidos', 'encargado_parentesco', 'encargado_telefono', 'encargado_email', 'encargado_direccion', 'encargado_ocupacion', 'encargado_documento_tipo', 'encargado_documento_numero',
+            'encargado_foto_frontal', 'encargado_foto_posterior', 'sucursal_id',
             'observaciones_generales'];
         allowedFields.forEach((field) => {
             if (data[field] !== undefined) { fields.push(`${field} = ?`); values.push(data[field]); }
@@ -297,7 +310,7 @@ class EstudianteModel {
 
 class DocenteModel {
     static async findAll(filters = {}) {
-        let query = `SELECT d.*, COUNT(c.id) as cursos_asignados FROM docentes d LEFT JOIN cursos c ON d.id = c.docente_id AND c.activo = 1 WHERE d.activo = 1`;
+        let query = `SELECT d.*, COUNT(c.id) as cursos_asignados, sc.nombre as sucursal_nombre, sc.zona as sucursal_zona FROM docentes d LEFT JOIN cursos c ON d.id = c.docente_id AND c.activo = 1 LEFT JOIN sucursales sc ON d.sucursal_id = sc.id WHERE d.activo = 1`;
         const params = [];
         if (filters.search) {
             query += ' AND (d.nombres LIKE ? OR d.apellidos LIKE ? OR d.codigo LIKE ? OR d.numero_documento LIKE ?)';
@@ -305,12 +318,13 @@ class DocenteModel {
         }
         if (filters.especialidad) { query += ' AND d.especialidad = ?'; params.push(filters.especialidad); }
         if (filters.estado) { query += ' AND d.estado = ?'; params.push(filters.estado); }
+        if (filters.sucursal_id) { query += ' AND d.sucursal_id = ?'; params.push(filters.sucursal_id); }
         query += ' GROUP BY d.id ORDER BY d.apellidos, d.nombres';
         const [rows] = await promisePool.query(query, params);
         return rows;
     }
     static async findById(id) {
-        const [rows] = await promisePool.query(`SELECT d.*, COUNT(c.id) as cursos_asignados FROM docentes d LEFT JOIN cursos c ON d.id = c.docente_id AND c.activo = 1 WHERE d.id = ? AND d.activo = 1 GROUP BY d.id`, [id]);
+        const [rows] = await promisePool.query(`SELECT d.*, COUNT(c.id) as cursos_asignados, sc.nombre as sucursal_nombre, sc.zona as sucursal_zona FROM docentes d LEFT JOIN cursos c ON d.id = c.docente_id AND c.activo = 1 LEFT JOIN sucursales sc ON d.sucursal_id = sc.id WHERE d.id = ? AND d.activo = 1 GROUP BY d.id`, [id]);
         return rows[0] || null;
     }
     static async getNextCodigo(year = new Date().getFullYear()) {
@@ -324,17 +338,17 @@ class DocenteModel {
         return `${prefix}${String(siguienteNumero).padStart(4, '0')}`;
     }
     static async create(data) {
-        const { codigo, nombres, apellidos, fecha_nacimiento, tipo_documento, numero_documento, direccion, telefono, email, especialidad, fecha_ingreso } = data;
+        const { codigo, nombres, apellidos, fecha_nacimiento, tipo_documento, numero_documento, direccion, telefono, email, especialidad, fecha_ingreso, sucursal_id } = data;
         const [result] = await promisePool.query(
-            `INSERT INTO docentes (codigo, nombres, apellidos, fecha_nacimiento, tipo_documento, numero_documento, direccion, telefono, email, especialidad, fecha_ingreso) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [codigo, nombres, apellidos, fecha_nacimiento, tipo_documento || 'DNI', numero_documento, direccion, telefono, email, especialidad, fecha_ingreso || new Date().toISOString().split('T')[0]]
+            `INSERT INTO docentes (codigo, nombres, apellidos, fecha_nacimiento, tipo_documento, numero_documento, direccion, telefono, email, especialidad, fecha_ingreso, sucursal_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [codigo, nombres, apellidos, fecha_nacimiento, tipo_documento || 'DNI', numero_documento, direccion, telefono, email, especialidad, fecha_ingreso || new Date().toISOString().split('T')[0], sucursal_id || null]
         );
         return result.insertId;
     }
     static async update(id, data) {
         const fields = [];
         const values = [];
-        const allowedFields = ['nombres', 'apellidos', 'fecha_nacimiento', 'tipo_documento', 'numero_documento', 'direccion', 'telefono', 'email', 'especialidad', 'estado', 'foto_url'];
+        const allowedFields = ['nombres', 'apellidos', 'fecha_nacimiento', 'tipo_documento', 'numero_documento', 'direccion', 'telefono', 'email', 'especialidad', 'estado', 'foto_url', 'sucursal_id'];
         allowedFields.forEach((field) => {
             if (data[field] !== undefined) { fields.push(`${field} = ?`); values.push(data[field]); }
         });
@@ -357,6 +371,17 @@ class DocenteModel {
     }
     static async getCursos(id) {
         const [rows] = await promisePool.query(`SELECT c.*, g.nombre as grado_nombre FROM cursos c LEFT JOIN grados g ON c.grado_id = g.id WHERE c.docente_id = ? AND c.activo = 1`, [id]);
+        return rows;
+    }
+    static async getLinkedUser(id) {
+        const [docRows] = await promisePool.query('SELECT email, numero_documento FROM docentes WHERE id = ? AND activo = 1', [id]);
+        if (!docRows[0]) return null;
+        const doc = docRows[0];
+        const [userRows] = await promisePool.query('SELECT id, username, email, nombres, apellidos, rol, foto_url, activo, ultimo_login FROM usuarios WHERE email = ? OR username = ? LIMIT 1', [doc.email, doc.numero_documento]);
+        return userRows[0] || null;
+    }
+    static async getAsistenciasRegistradas(docenteId, limit = 100) {
+        const [rows] = await promisePool.query(`SELECT a.*, e.nombres as estudiante_nombres, e.apellidos as estudiante_apellidos, e.codigo as estudiante_codigo, c.nombre as curso_nombre FROM asistencias a LEFT JOIN estudiantes e ON a.estudiante_id = e.id LEFT JOIN cursos c ON a.curso_id = c.id WHERE a.registrado_por IN (SELECT u.id FROM usuarios u INNER JOIN docentes d ON (u.email = d.email OR u.username = d.numero_documento) WHERE d.id = ? AND d.activo = 1) ORDER BY a.fecha DESC, a.id DESC LIMIT ?`, [docenteId, limit]);
         return rows;
     }
 }
@@ -525,14 +550,14 @@ class AsistenciaModel {
         return rows[0] || null;
     }
     static async create(data) {
-        const { estudiante_id, curso_id, fecha, tipo, observaciones, justificacion } = data;
-        const [result] = await promisePool.query('INSERT INTO asistencias (estudiante_id, curso_id, fecha, tipo, observaciones, justificacion) VALUES (?, ?, ?, ?, ?, ?)', [estudiante_id, curso_id, fecha || new Date().toISOString().split('T')[0], tipo || 'P', observaciones || null, justificacion || null]);
+        const { estudiante_id, curso_id, fecha, tipo, observaciones, justificacion, registrado_por, fecha_hora, bloqueado } = data;
+        const [result] = await promisePool.query('INSERT INTO asistencias (estudiante_id, curso_id, fecha, tipo, observaciones, justificacion, registrado_por, fecha_hora, bloqueado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [estudiante_id, curso_id, fecha || new Date().toISOString().split('T')[0], tipo || 'P', observaciones || null, justificacion || null, registrado_por || null, fecha_hora || new Date().toISOString(), bloqueado ? 1 : 0]);
         return result.insertId;
     }
     static async update(id, data) {
         const fields = [];
         const params = [];
-        ['fecha', 'tipo', 'observaciones', 'justificacion'].forEach((key) => {
+        ['fecha', 'tipo', 'observaciones', 'justificacion', 'registrado_por', 'fecha_hora', 'bloqueado'].forEach((key) => {
             if (data[key] !== undefined) { fields.push(`${key} = ?`); params.push(data[key]); }
         });
         if (fields.length === 0) return this.findById(id);
@@ -820,6 +845,84 @@ class HorarioModel {
     }
 }
 
+// ==================== SUCURSAL MODEL ====================
+class SucursalModel {
+    static async findAll() {
+        const [rows] = await promisePool.query('SELECT * FROM sucursales ORDER BY nombre, zona');
+        return rows;
+    }
+    static async findById(id) {
+        const [rows] = await promisePool.query('SELECT * FROM sucursales WHERE id = ?', [id]);
+        return rows[0];
+    }
+    static async create(data) {
+        const { nombre, zona, direccion, telefono, email, horario_apertura, horario_cierre, activo } = data;
+        const [result] = await promisePool.query('INSERT INTO sucursales (nombre, zona, direccion, telefono, email, horario_apertura, horario_cierre, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [nombre, zona, direccion || null, telefono || null, email || null, horario_apertura || '07:00', horario_cierre || '16:00', activo === false ? 0 : 1]);
+        return result.insertId;
+    }
+    static async update(id, data) {
+        const allowedFields = ['nombre', 'zona', 'direccion', 'telefono', 'email', 'horario_apertura', 'horario_cierre', 'activo'];
+        const fields = []; const values = [];
+        allowedFields.forEach((field) => { if (data[field] !== undefined) { fields.push(`${field} = ?`); values.push(data[field]); } });
+        if (fields.length === 0) return false;
+        values.push(id);
+        const [result] = await promisePool.query(`UPDATE sucursales SET ${fields.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, values);
+        return result.affectedRows > 0;
+    }
+    static async delete(id) {
+        const [result] = await promisePool.query('UPDATE sucursales SET activo = 0 WHERE id = ?', [id]);
+        return result.affectedRows > 0;
+    }
+    static async getStats(id) {
+        const [est] = await promisePool.query('SELECT COUNT(*) as total FROM estudiantes WHERE sucursal_id = ? AND activo = 1', [id]);
+        const [doc] = await promisePool.query('SELECT COUNT(*) as total FROM docentes WHERE sucursal_id = ? AND activo = 1', [id]);
+        const [cur] = await promisePool.query('SELECT COUNT(*) as total FROM cursos c INNER JOIN docentes d ON c.docente_id = d.id WHERE d.sucursal_id = ? AND c.activo = 1', [id]);
+        return { estudiantes: est[0].total, docentes: doc[0].total, cursos: cur[0].total };
+    }
+}
+
+// ==================== HORARIO GENERAL MODEL ====================
+class HorarioGeneralModel {
+    static async findAll(filters = {}) {
+        let query = `SELECT hg.id, hg.sucursal_id, hg.grado_id, hg.seccion_id, hg.curso_id, hg.docente_id, hg.dia_semana as dia, hg.hora_inicio, hg.hora_fin, hg.aula, hg.materia, hg.observaciones, hg.activo, d.nombres as docente_nombres, d.apellidos as docente_apellidos, c.nombre as curso_nombre, s.nombre as sucursal_nombre FROM horarios_generales hg LEFT JOIN docentes d ON hg.docente_id = d.id LEFT JOIN cursos c ON hg.curso_id = c.id LEFT JOIN sucursales s ON hg.sucursal_id = s.id WHERE 1=1`;
+        const params = [];
+        if (filters.sucursal_id) { query += ' AND hg.sucursal_id = ?'; params.push(filters.sucursal_id); }
+        if (filters.docente_id) { query += ' AND hg.docente_id = ?'; params.push(filters.docente_id); }
+        if (filters.dia) { query += ' AND hg.dia_semana = ?'; params.push(filters.dia); }
+        if (filters.curso_id) { query += ' AND hg.curso_id = ?'; params.push(filters.curso_id); }
+        query += ' ORDER BY CASE hg.dia_semana WHEN "LUNES" THEN 1 WHEN "MARTES" THEN 2 WHEN "MIERCOLES" THEN 3 WHEN "JUEVES" THEN 4 WHEN "VIERNES" THEN 5 WHEN "SABADO" THEN 6 WHEN "DOMINGO" THEN 7 ELSE 8 END, hg.hora_inicio';
+        const [rows] = await promisePool.query(query, params);
+        return rows;
+    }
+    static async findById(id) {
+        const [rows] = await promisePool.query('SELECT hg.*, hg.dia_semana as dia FROM horarios_generales hg WHERE hg.id = ?', [id]);
+        return rows[0];
+    }
+    static async getByDocente(docenteId) {
+        const [rows] = await promisePool.query(`SELECT hg.id, hg.sucursal_id, hg.curso_id, hg.docente_id, hg.dia_semana as dia, hg.hora_inicio, hg.hora_fin, hg.aula, hg.materia, hg.activo, c.nombre as curso_nombre FROM horarios_generales hg LEFT JOIN cursos c ON hg.curso_id = c.id WHERE hg.docente_id = ? ORDER BY CASE hg.dia_semana WHEN "LUNES" THEN 1 WHEN "MARTES" THEN 2 WHEN "MIERCOLES" THEN 3 WHEN "JUEVES" THEN 4 WHEN "VIERNES" THEN 5 WHEN "SABADO" THEN 6 WHEN "DOMINGO" THEN 7 ELSE 8 END, hg.hora_inicio`, [docenteId]);
+        return rows;
+    }
+    static async create(data) {
+        const { dia, hora_inicio, hora_fin, docente_id, curso_id, sucursal_id, materia, aula, activo } = data;
+        const [result] = await promisePool.query('INSERT INTO horarios_generales (dia_semana, hora_inicio, hora_fin, docente_id, curso_id, sucursal_id, materia, aula, activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [dia, hora_inicio, hora_fin, docente_id || null, curso_id || null, sucursal_id || null, materia || null, aula || null, activo === false ? 0 : 1]);
+        return result.insertId;
+    }
+    static async update(id, data) {
+        const fieldMap = { dia: 'dia_semana', hora_inicio: 'hora_inicio', hora_fin: 'hora_fin', docente_id: 'docente_id', curso_id: 'curso_id', sucursal_id: 'sucursal_id', materia: 'materia', aula: 'aula', activo: 'activo' };
+        const fields = []; const values = [];
+        Object.keys(fieldMap).forEach((field) => { if (data[field] !== undefined) { fields.push(`${fieldMap[field]} = ?`); values.push(data[field]); } });
+        if (fields.length === 0) return false;
+        values.push(id);
+        const [result] = await promisePool.query(`UPDATE horarios_generales SET ${fields.join(', ')} WHERE id = ?`, values);
+        return result.affectedRows > 0;
+    }
+    static async delete(id) {
+        const [result] = await promisePool.query('DELETE FROM horarios_generales WHERE id = ?', [id]);
+        return result.affectedRows > 0;
+    }
+}
+
+
 /* ================================================================== */
 /* CONTROLADORES (réplicas exactas del backend)                        */
 /* ================================================================== */
@@ -961,7 +1064,7 @@ const dashboardCtrl = {
 
 const estudianteCtrl = {
     async getAll(query, headers) {
-        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'SECRETARIA');
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'SECRETARIA', 'DOCENTE', 'ESTUDIANTE', 'PADRE');
         if (auth.error) return auth.error;
         try {
             const { search, grado_id, estado, page = 1, limit = 20 } = query;
@@ -1073,11 +1176,26 @@ const estudianteCtrl = {
             return ok({ foto_url: fotoUrl }, { message: 'Foto de perfil actualizada exitosamente' });
         } catch (e) { return err(400, e.message || 'Error al subir la foto'); }
     },
+    async uploadEncargadoFoto(id, body, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'SECRETARIA');
+        if (auth.error) return auth.error;
+        try {
+            const estudiante = await EstudianteModel.findById(id);
+            if (!estudiante) return notFound('Estudiante no encontrado');
+            const { lado, foto } = body;
+            if (!foto) return badRequest('No se envi\u00f3 ninguna imagen');
+            if (!lado || (lado !== 'frontal' && lado !== 'posterior')) return badRequest('Debe especificar lado: frontal o posterior');
+            const fotoUrl = foto.startsWith('data:') ? foto : `data:image/png;base64,${foto}`;
+            const updateData = lado === 'frontal' ? { encargado_foto_frontal: fotoUrl } : { encargado_foto_posterior: fotoUrl };
+            await EstudianteModel.update(id, updateData);
+            return ok(updateData, { message: `C\u00e9dula ${lado} del encargado actualizada exitosamente` });
+        } catch (e) { return err(400, e.message || 'Error al subir la c\u00e9dula del encargado'); }
+    },
 };
 
 const docenteCtrl = {
     async getAll(query, headers) {
-        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR');
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'DOCENTE');
         if (auth.error) return auth.error;
         try {
             const { search, especialidad, estado } = query;
@@ -1154,6 +1272,30 @@ const docenteCtrl = {
             await DocenteModel.updateFoto(id, fotoUrl);
             return ok({ foto_url: fotoUrl }, { message: 'Foto de perfil actualizada exitosamente' });
         } catch (e) { return err(400, e.message || 'Error al subir la foto'); }
+    },
+    async getProfile(id, headers) {
+        const auth = requireAuth(headers);
+        if (auth.error) return auth.error;
+        try {
+            const docente = await DocenteModel.findById(id);
+            if (!docente) return notFound('Docente no encontrado');
+            const [linkedUser, cursos, asistencias] = await Promise.all([
+                safe(DocenteModel.getLinkedUser(id), null),
+                safe(DocenteModel.getCursos(id), []),
+                safe(DocenteModel.getAsistenciasRegistradas(id, 50), []),
+            ]);
+            return ok({ docente, usuario: linkedUser, cursos, asistencias_registradas: asistencias });
+        } catch (e) { return err(500, 'Error al obtener el perfil del docente'); }
+    },
+    async getAsistencias(id, headers) {
+        const auth = requireAuth(headers);
+        if (auth.error) return auth.error;
+        try {
+            const docente = await DocenteModel.findById(id);
+            if (!docente) return notFound('Docente no encontrado');
+            const asistencias = await DocenteModel.getAsistenciasRegistradas(id, 200);
+            return ok(asistencias || [], { count: (asistencias || []).length });
+        } catch (e) { return err(500, 'Error al obtener asistencias del docente'); }
     },
 };
 
@@ -1267,6 +1409,14 @@ const evaluacionCtrl = {
         const notas = await EvaluacionModel.getNotas(id);
         return ok(notas || []);
     },
+    async getNotasByEstudiante(query, headers) {
+        const auth = requireAuth(headers);
+        if (auth.error) return auth.error;
+        const { estudiante_id } = query;
+        if (!estudiante_id) return badRequest('estudiante_id es requerido');
+        const notas = await NotaModel.findByEstudianteId(estudiante_id);
+        return ok(notas || []);
+    },
     async registrarNotas(id, body, headers) {
         const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'DOCENTE');
         if (auth.error) return auth.error;
@@ -1304,6 +1454,41 @@ const evaluacionCtrl = {
     },
 };
 
+// Time-window check for attendance (mirrors backend logic)
+function checkAttendanceTimeWindow(asistencia, rol) {
+    if (rol === 'SUPER_ADMIN') return null; // full access
+    if (asistencia && asistencia.bloqueado && rol !== 'SUPER_ADMIN') return 'El registro est\u00e1 bloqueado y solo puede ser modificado por un Super Administrador';
+    const now = new Date();
+    let limitHours;
+    if (rol === 'DOCENTE') limitHours = 24;
+    else if (rol === 'DIRECTOR' || rol === 'COORDINADOR') limitHours = 168; // 7 days
+    else if (rol === 'ADMIN') limitHours = 720; // 30 days
+    else limitHours = 24;
+    const refDate = asistencia ? new Date(asistencia.fecha_hora || asistencia.fecha + 'T00:00:00') : now;
+    const diffMs = now - refDate;
+    const diffHours = diffMs / (1000 * 60 * 60);
+    if (diffHours > limitHours) return `El per\u00edodo de modificaci\u00f3n (${limitHours}h para ${rol}) ha expirado para este registro`;
+    return null;
+}
+
+function checkAttendanceTimeWindowForCreate(data, rol) {
+    if (rol === 'SUPER_ADMIN') return null;
+    const now = new Date();
+    let limitHours;
+    if (rol === 'DOCENTE') limitHours = 24;
+    else if (rol === 'DIRECTOR' || rol === 'COORDINADOR') limitHours = 168;
+    else if (rol === 'ADMIN') limitHours = 720;
+    else limitHours = 24;
+    if (data.fecha) {
+        const targetDate = new Date(data.fecha + 'T00:00:00');
+        const diffMs = now - targetDate;
+        const diffHours = diffMs / (1000 * 60 * 60);
+        if (rol === 'DOCENTE' && diffHours < -1) return 'No puedes registrar asistencia para fechas futuras';
+        if (diffHours > limitHours) return `Solo puedes registrar asistencia dentro de las \u00faltimas ${limitHours}h (${rol})`;
+    }
+    return null;
+}
+
 const asistenciaCtrl = {
     async getAll(query, headers) {
         const auth = requireAuth(headers);
@@ -1323,8 +1508,13 @@ const asistenciaCtrl = {
         const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'DOCENTE');
         if (auth.error) return auth.error;
         try {
+            const twError = checkAttendanceTimeWindowForCreate(body, auth.user.rol);
+            if (twError) return forbidden(twError);
             const existing = await AsistenciaModel.findByEstudianteCursoFecha(body.estudiante_id, body.curso_id, body.fecha);
             if (existing) return badRequest('Ya existe un registro de asistencia para este estudiante en esta fecha');
+            body.registrado_por = auth.user.id;
+            body.fecha_hora = new Date().toISOString();
+            body.bloqueado = body.bloqueado || 0;
             const id = await AsistenciaModel.create(body);
             const asistencia = await AsistenciaModel.findById(id);
             return created(asistencia, 'Asistencia registrada exitosamente');
@@ -1336,6 +1526,8 @@ const asistenciaCtrl = {
         try {
             const exists = await AsistenciaModel.findById(id);
             if (!exists) return notFound('Asistencia no encontrada');
+            const twError = checkAttendanceTimeWindow(exists, auth.user.rol);
+            if (twError) return forbidden(twError);
             const updated = await AsistenciaModel.update(id, body);
             if (!updated) return badRequest('No se pudo actualizar la asistencia');
             const asistencia = await AsistenciaModel.findById(id);
@@ -1343,14 +1535,27 @@ const asistenciaCtrl = {
         } catch (e) { return err(500, 'Error al actualizar asistencia'); }
     },
     async delete(id, headers) {
-        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN');
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'DOCENTE');
         if (auth.error) return auth.error;
         try {
             const exists = await AsistenciaModel.findById(id);
             if (!exists) return notFound('Asistencia no encontrada');
+            const twError = checkAttendanceTimeWindow(exists, auth.user.rol);
+            if (twError) return forbidden(twError);
             await AsistenciaModel.delete(id);
             return ok(null, { message: 'Asistencia eliminada exitosamente' });
         } catch (e) { return err(500, 'Error al eliminar asistencia'); }
+    },
+    async toggleBloqueo(id, body, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN');
+        if (auth.error) return auth.error;
+        try {
+            const exists = await AsistenciaModel.findById(id);
+            if (!exists) return notFound('Asistencia no encontrada');
+            const updated = await AsistenciaModel.update(id, { bloqueado: body.bloqueado ? 1 : 0 });
+            const asistencia = await AsistenciaModel.findById(id);
+            return ok(asistencia, { message: body.bloqueado ? 'Registro bloqueado' : 'Registro desbloqueado' });
+        } catch (e) { return err(500, 'Error al cambiar bloqueo de asistencia'); }
     },
     async getStats(query, headers) {
         const auth = requireAuth(headers);
@@ -1367,8 +1572,12 @@ const asistenciaCtrl = {
             const results = [];
             for (const asistencia of asistencias) {
                 try {
+                    const twError = checkAttendanceTimeWindowForCreate(asistencia, auth.user.rol);
+                    if (twError) { results.push({ estudiante_id: asistencia.estudiante_id, status: 'error', message: twError }); continue; }
                     const existing = await AsistenciaModel.findByEstudianteCursoFecha(asistencia.estudiante_id, asistencia.curso_id, asistencia.fecha);
                     if (existing) { results.push({ estudiante_id: asistencia.estudiante_id, status: 'skipped', message: 'Ya existe registro para esta fecha' }); continue; }
+                    asistencia.registrado_por = auth.user.id;
+                    asistencia.fecha_hora = new Date().toISOString();
                     await AsistenciaModel.create(asistencia);
                     results.push({ estudiante_id: asistencia.estudiante_id, status: 'created', message: 'Asistencia registrada' });
                 } catch (error) { results.push({ estudiante_id: asistencia.estudiante_id, status: 'error', message: error.message }); }
@@ -1686,6 +1895,238 @@ const usuarioCtrl = {
     },
 };
 
+// ==================== SUCURSAL CONTROLLER ====================
+const sucursalCtrl = {
+    async getAll(query, headers) {
+        const auth = requireAuth(headers);
+        if (auth.error) return auth.error;
+        const sucursales = await SucursalModel.findAll();
+        return ok(sucursales || [], { count: (sucursales || []).length });
+    },
+    async getById(id, headers) {
+        const auth = requireAuth(headers);
+        if (auth.error) return auth.error;
+        const sucursal = await SucursalModel.findById(id);
+        if (!sucursal) return notFound('Sucursal no encontrada');
+        return ok(sucursal);
+    },
+    async create(body, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN');
+        if (auth.error) return auth.error;
+        try {
+            const id = await SucursalModel.create(body);
+            const sucursal = await SucursalModel.findById(id);
+            return created(sucursal, 'Sucursal creada exitosamente');
+        } catch (e) { return err(500, 'Error al crear sucursal'); }
+    },
+    async update(id, body, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN');
+        if (auth.error) return auth.error;
+        try {
+            const exists = await SucursalModel.findById(id);
+            if (!exists) return notFound('Sucursal no encontrada');
+            await SucursalModel.update(id, body);
+            const sucursal = await SucursalModel.findById(id);
+            return ok(sucursal, { message: 'Sucursal actualizada exitosamente' });
+        } catch (e) { return err(500, 'Error al actualizar sucursal'); }
+    },
+    async delete(id, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN');
+        if (auth.error) return auth.error;
+        try {
+            const exists = await SucursalModel.findById(id);
+            if (!exists) return notFound('Sucursal no encontrada');
+            await SucursalModel.delete(id);
+            return ok(null, { message: 'Sucursal desactivada exitosamente' });
+        } catch (e) { return err(500, 'Error al eliminar sucursal'); }
+    },
+    async getStats(id, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR');
+        if (auth.error) return auth.error;
+        const stats = await SucursalModel.getStats(id);
+        return ok(stats || { estudiantes: 0, docentes: 0, cursos: 0 });
+    },
+};
+
+// ==================== HORARIO GENERAL CONTROLLER ====================
+const horarioGeneralCtrl = {
+    async getAll(query, headers) {
+        const auth = requireAuth(headers);
+        if (auth.error) return auth.error;
+        const horarios = await HorarioGeneralModel.findAll(query);
+        return ok(horarios || [], { count: (horarios || []).length });
+    },
+    async getById(id, headers) {
+        const auth = requireAuth(headers);
+        if (auth.error) return auth.error;
+        const horario = await HorarioGeneralModel.findById(id);
+        if (!horario) return notFound('Horario no encontrado');
+        return ok(horario);
+    },
+    async getByDocente(docenteId, headers) {
+        const auth = requireAuth(headers);
+        if (auth.error) return auth.error;
+        const horarios = await HorarioGeneralModel.getByDocente(docenteId);
+        return ok(horarios || [], { count: (horarios || []).length });
+    },
+    async create(body, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR');
+        if (auth.error) return auth.error;
+        try {
+            const id = await HorarioGeneralModel.create(body);
+            const horario = await HorarioGeneralModel.findById(id);
+            return created(horario, 'Horario creado exitosamente');
+        } catch (e) { return err(500, 'Error al crear horario'); }
+    },
+    async update(id, body, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR');
+        if (auth.error) return auth.error;
+        try {
+            const exists = await HorarioGeneralModel.findById(id);
+            if (!exists) return notFound('Horario no encontrado');
+            await HorarioGeneralModel.update(id, body);
+            const horario = await HorarioGeneralModel.findById(id);
+            return ok(horario, { message: 'Horario actualizado exitosamente' });
+        } catch (e) { return err(500, 'Error al actualizar horario'); }
+    },
+    async delete(id, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN');
+        if (auth.error) return auth.error;
+        try {
+            const exists = await HorarioGeneralModel.findById(id);
+            if (!exists) return notFound('Horario no encontrado');
+            await HorarioGeneralModel.delete(id);
+            return ok(null, { message: 'Horario eliminado exitosamente' });
+        } catch (e) { return err(500, 'Error al eliminar horario'); }
+    },
+};
+
+// ==================== REPORTE CONTROLLER ====================
+const reporteCtrl = {
+    async getFinanciero(query, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN');
+        if (auth.error) return auth.error;
+        try {
+            const { sucursal_id, fecha_inicio, fecha_fin } = query;
+            const [penRows] = await safe(promisePool.query('SELECT COUNT(*) as total_pensiones, COALESCE(SUM(monto),0) as total_monto FROM pensiones WHERE 1=1' + (sucursal_id ? ' AND estudiante_id IN (SELECT id FROM estudiantes WHERE sucursal_id = ?)' : ''), sucursal_id ? [sucursal_id] : []), [[{ total_pensiones: 0, total_monto: 0 }]]);
+            const [pagoRows] = await safe(promisePool.query('SELECT COUNT(*) as total_pagos, COALESCE(SUM(monto),0) as total_pagado FROM pagos WHERE estado IN ("COMPLETADO","COMPLETED")' + (sucursal_id ? ' AND estudiante_id IN (SELECT id FROM estudiantes WHERE sucursal_id = ?)' : ''), sucursal_id ? [sucursal_id] : []), [[{ total_pagos: 0, total_pagado: 0 }]]);
+            const [estRows] = await safe(promisePool.query('SELECT e.id, e.codigo, (e.apellidos || " " || e.nombres) as nombre, g.nombre as grado, (SELECT COALESCE(SUM(monto),0) FROM pensiones pen WHERE pen.estudiante_id = e.id) as pension_total, (SELECT COALESCE(SUM(monto),0) FROM pagos pa WHERE pa.estudiante_id = e.id AND pa.estado IN ("COMPLETADO","COMPLETED")) as pagado_total FROM estudiantes e LEFT JOIN grados g ON e.grado_id = g.id WHERE e.activo = 1' + (sucursal_id ? ' AND e.sucursal_id = ?' : '') + ' ORDER BY e.apellidos, e.nombres', sucursal_id ? [sucursal_id] : []), [[]]);
+            const [sucRows] = await safe(promisePool.query('SELECT sc.id, sc.nombre, sc.zona, (SELECT COUNT(*) FROM estudiantes e WHERE e.sucursal_id = sc.id AND e.activo = 1) as estudiantes, (SELECT COALESCE(SUM(pen.monto),0) FROM pensiones pen INNER JOIN estudiantes e ON pen.estudiante_id = e.id WHERE e.sucursal_id = sc.id AND e.activo = 1) as pension_total, (SELECT COALESCE(SUM(pa.monto),0) FROM pagos pa INNER JOIN estudiantes e ON pa.estudiante_id = e.id WHERE e.sucursal_id = sc.id AND e.activo = 1 AND pa.estado IN ("COMPLETADO","COMPLETED")) as pagado_total FROM sucursales sc ORDER BY sc.nombre', []), [[]]);
+            const penData = (penRows && penRows[0]) || { total_pensiones: 0, total_monto: 0 };
+            const pagoData = (pagoRows && pagoRows[0]) || { total_pagos: 0, total_pagado: 0 };
+            return ok({
+                resumen: { total_pensiones: penData.total_pensiones || 0, monto_pensiones: Number(penData.total_monto || 0), total_pagos: pagoData.total_pagos || 0, monto_pagado: Number(pagoData.total_pagado || 0), saldo_pendiente: Number((penData.total_monto || 0) - (pagoData.total_pagado || 0)) },
+                por_estudiante: estRows || [],
+                por_sucursal: sucRows || [],
+            });
+        } catch (e) { return err(500, 'Error al generar reporte financiero'); }
+    },
+    async getAsistencia(query, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN');
+        if (auth.error) return auth.error;
+        try {
+            const { sucursal_id, fecha_inicio, fecha_fin, grado_id } = query;
+            let whereClause = 'WHERE 1=1'; const params = [];
+            if (sucursal_id) { whereClause += ' AND e.sucursal_id = ?'; params.push(sucursal_id); }
+            if (grado_id) { whereClause += ' AND e.grado_id = ?'; params.push(grado_id); }
+            if (fecha_inicio) { whereClause += ' AND a.fecha >= ?'; params.push(fecha_inicio); }
+            if (fecha_fin) { whereClause += ' AND a.fecha <= ?'; params.push(fecha_fin); }
+            const [summaryRows] = await safe(promisePool.query(`SELECT COUNT(*) as total_registros, COALESCE(SUM(CASE WHEN a.tipo = "P" THEN 1 ELSE 0 END),0) as presentes, COALESCE(SUM(CASE WHEN a.tipo = "FI" THEN 1 ELSE 0 END),0) as ausentes, COALESCE(SUM(CASE WHEN a.tipo = "T" THEN 1 ELSE 0 END),0) as tardanzas, COALESCE(SUM(CASE WHEN a.tipo = "FJ" THEN 1 ELSE 0 END),0) as justificadas FROM asistencias a INNER JOIN estudiantes e ON a.estudiante_id = e.id ${whereClause}`, params), [[{ total_registros: 0, presentes: 0, ausentes: 0, tardanzas: 0, justificadas: 0 }]]);
+            const [estRows] = await safe(promisePool.query(`SELECT e.id, e.codigo, (e.apellidos || " " || e.nombres) as nombre, g.nombre as grado, COUNT(*) as total, COALESCE(SUM(CASE WHEN a.tipo = "P" THEN 1 ELSE 0 END),0) as presentes, COALESCE(SUM(CASE WHEN a.tipo = "FI" THEN 1 ELSE 0 END),0) as ausentes, COALESCE(SUM(CASE WHEN a.tipo = "T" THEN 1 ELSE 0 END),0) as tardanzas, COALESCE(SUM(CASE WHEN a.tipo = "FJ" THEN 1 ELSE 0 END),0) as justificadas FROM asistencias a INNER JOIN estudiantes e ON a.estudiante_id = e.id LEFT JOIN grados g ON e.grado_id = g.id ${whereClause} GROUP BY e.id, e.codigo, e.apellidos, e.nombres, g.nombre ORDER BY e.apellidos, e.nombres`, params), [[]]);
+            const [gradoRows] = await safe(promisePool.query(`SELECT g.id, g.nombre, COUNT(*) as total, COALESCE(SUM(CASE WHEN a.tipo = "P" THEN 1 ELSE 0 END),0) as presentes, COALESCE(SUM(CASE WHEN a.tipo = "FI" THEN 1 ELSE 0 END),0) as ausentes FROM asistencias a INNER JOIN estudiantes e ON a.estudiante_id = e.id INNER JOIN grados g ON e.grado_id = g.id ${whereClause} GROUP BY g.id, g.nombre ORDER BY g.nombre`, params), [[]]);
+            const summaryData = (summaryRows && summaryRows[0]) || { total_registros: 0, presentes: 0, ausentes: 0, tardanzas: 0, justificadas: 0 };
+            return ok({ resumen: summaryData, por_estudiante: estRows || [], por_grado: gradoRows || [] });
+        } catch (e) { return err(500, 'Error al generar reporte de asistencia'); }
+    },
+    async getPlanilla(query, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN');
+        if (auth.error) return auth.error;
+        try {
+            const { mes, anio, sucursal_id, grado_id } = query;
+            const m = parseInt(mes) || new Date().getMonth() + 1;
+            const a = parseInt(anio) || new Date().getFullYear();
+            const daysInMonth = new Date(a, m, 0).getDate();
+            let estWhere = 'WHERE e.activo = 1'; const estParams = [];
+            if (sucursal_id) { estWhere += ' AND e.sucursal_id = ?'; estParams.push(sucursal_id); }
+            if (grado_id) { estWhere += ' AND e.grado_id = ?'; estParams.push(grado_id); }
+            const [estRows] = await safe(promisePool.query(`SELECT e.id, e.codigo, e.apellidos, e.nombres, g.nombre as grado, s.letra as seccion FROM estudiantes e LEFT JOIN grados g ON e.grado_id = g.id LEFT JOIN secciones s ON e.seccion_id = s.id ${estWhere} ORDER BY e.apellidos, e.nombres`, estParams), [[]]);
+            const asisParams = [];
+            let asisWhere = 'WHERE 1=1';
+            if (sucursal_id) { asisWhere += ' AND e.sucursal_id = ?'; asisParams.push(sucursal_id); }
+            if (grado_id) { asisWhere += ' AND e.grado_id = ?'; asisParams.push(grado_id); }
+            asisWhere += ' AND MONTH(a.fecha) = ? AND YEAR(a.fecha) = ?';
+            asisParams.push(m, a);
+            const [asisRows] = await safe(promisePool.query(`SELECT a.estudiante_id, a.fecha, a.tipo FROM asistencias a INNER JOIN estudiantes e ON a.estudiante_id = e.id ${asisWhere}`, asisParams), [[]]);
+            const asistenciaMap = {};
+            (asisRows || []).forEach((aRow) => { const day = new Date(aRow.fecha).getDate(); if (!asistenciaMap[aRow.estudiante_id]) asistenciaMap[aRow.estudiante_id] = {}; asistenciaMap[aRow.estudiante_id][day] = aRow.tipo; });
+            const dayHeaders = []; const weekends = [];
+            for (let d = 1; d <= daysInMonth; d++) { const dateObj = new Date(a, m - 1, d); const dayOfWeek = dateObj.getDay(); dayHeaders.push({ day: d, dayOfWeek, isWeekend: dayOfWeek === 0 || dayOfWeek === 6 }); if (dayOfWeek === 0 || dayOfWeek === 6) weekends.push(d); }
+            const estudiantesGrid = (estRows || []).map((est) => {
+                const days = []; let presente = 0, ausente = 0, tardanza = 0, justificada = 0, totalClases = 0;
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dh = dayHeaders[d - 1];
+                    if (dh.isWeekend) { days.push('X'); }
+                    else { const tipo = asistenciaMap[est.id] && asistenciaMap[est.id][d] ? asistenciaMap[est.id][d] : ''; days.push(tipo); if (tipo) { totalClases++; if (tipo === 'P') presente++; else if (tipo === 'FI') ausente++; else if (tipo === 'T') tardanza++; else if (tipo === 'FJ') justificada++; } }
+                }
+                return { ...est, dias: days, totales: { presente, ausente, tardanza, justificada, total_clases: totalClases } };
+            });
+            return ok({ mes: m, anio: a, dias_en_mes: daysInMonth, dias: dayHeaders, fines_de_semana: weekends, estudiantes: estudiantesGrid, escuela: { nombre: 'NEW DIRECTION ACADEMY', mes_nombre: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][m-1] } });
+        } catch (e) { return err(500, 'Error al generar planilla de asistencia'); }
+    },
+};
+
+// ==================== TUTOR CONTROLLER ====================
+const tutorCtrl = {
+    async getAll(query, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'SECRETARIA');
+        if (auth.error) return auth.error;
+        try {
+            const { search } = query;
+            const tutores = await EstudianteModel.searchTutores(search);
+            return ok(tutores || [], { count: (tutores || []).length });
+        } catch (e) { return err(500, 'Error al buscar tutores'); }
+    },
+    async search(query, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'SECRETARIA');
+        if (auth.error) return auth.error;
+        try {
+            const { q } = query;
+            if (!q || q.length < 2) return badRequest('Debe proporcionar al menos 2 caracteres de b\u00fasqueda');
+            const tutores = await EstudianteModel.searchTutores(q);
+            return ok(tutores || [], { count: (tutores || []).length });
+        } catch (e) { return err(500, 'Error al buscar tutores'); }
+    },
+    async getByCedula(documento, headers) {
+        const auth = requireRoles(headers, 'SUPER_ADMIN', 'ADMIN', 'DIRECTOR', 'COORDINADOR', 'SECRETARIA');
+        if (auth.error) return auth.error;
+        try {
+            const estudiantes = await EstudianteModel.findByEncargadoDocumento(documento);
+            if (!estudiantes || estudiantes.length === 0) return notFound('No se encontraron estudiantes asociados a este tutor');
+            const tutor = {
+                nombre: estudiantes[0].encargado_nombre,
+                apellidos: estudiantes[0].encargado_apellidos,
+                parentesco: estudiantes[0].encargado_parentesco,
+                telefono: estudiantes[0].encargado_telefono,
+                email: estudiantes[0].encargado_email,
+                documento_tipo: estudiantes[0].encargado_documento_tipo,
+                documento_numero: estudiantes[0].encargado_documento_numero,
+            };
+            const qr_cards = estudiantes.map((est) => ({
+                estudiante_id: est.id,
+                codigo: est.codigo,
+                nombres: est.nombres,
+                apellidos: est.apellidos,
+                grado: est.grado_nombre,
+                seccion: est.seccion_nombre,
+                sucursal: est.sucursal_nombre,
+                numero_documento: est.numero_documento,
+                qr_payload: JSON.stringify({ type: 'NDA_STUDENT_CARD', id: est.id, codigo: est.codigo, cedula: est.numero_documento, nombre: `${est.apellidos} ${est.nombres}`, grado: est.grado_nombre, sucursal: est.sucursal_nombre }),
+            }));
+            return ok({ tutor, estudiantes: qr_cards });
+        } catch (e) { return err(500, 'Error al obtener tutor por c\u00e9dula'); }
+    },
+};
+
 /* ================================================================== */
 /* ROUTER — mapea método+path a controlador                            */
 /* ================================================================== */
@@ -1735,6 +2176,7 @@ export async function handleRequest(method, pathname, { body = {}, query = {}, h
                 const sub2 = segments[2];
                 if (sub2 === 'expediente' && m === 'GET') return await estudianteCtrl.getExpediente(id, headers);
                 if (sub2 === 'foto' && m === 'PUT') return await estudianteCtrl.uploadFoto(id, body, headers);
+                if (sub2 === 'encargado-foto' && m === 'PUT') return await estudianteCtrl.uploadEncargadoFoto(id, body, headers);
                 if (m === 'GET') return await estudianteCtrl.getById(id, headers);
                 if (m === 'PUT') return await estudianteCtrl.update(id, body, headers);
                 if (m === 'DELETE') return await estudianteCtrl.delete(id, headers);
@@ -1753,6 +2195,8 @@ export async function handleRequest(method, pathname, { body = {}, query = {}, h
                 const sub2 = segments[2];
                 if (sub2 === 'cursos' && m === 'GET') return await docenteCtrl.getCursos(id, headers);
                 if (sub2 === 'foto' && m === 'PUT') return await docenteCtrl.uploadFoto(id, body, headers);
+                if (sub2 === 'perfil' && m === 'GET') return await docenteCtrl.getProfile(id, headers);
+                if (sub2 === 'asistencias' && m === 'GET') return await docenteCtrl.getAsistencias(id, headers);
                 if (m === 'GET') return await docenteCtrl.getById(id, headers);
                 if (m === 'PUT') return await docenteCtrl.update(id, body, headers);
                 if (m === 'DELETE') return await docenteCtrl.delete(id, headers);
@@ -1780,6 +2224,7 @@ export async function handleRequest(method, pathname, { body = {}, query = {}, h
                     if (m === 'POST') return await evaluacionCtrl.create(body, headers);
                     return notFound('Ruta no encontrada');
                 }
+                if (idOrSub === 'notas' && m === 'GET') return await evaluacionCtrl.getNotasByEstudiante(query, headers);
                 const id = parseInt(idOrSub, 10);
                 const sub2 = segments[2];
                 if (sub2 === 'notas' && m === 'GET') return await evaluacionCtrl.getNotas(id, headers);
@@ -1800,6 +2245,8 @@ export async function handleRequest(method, pathname, { body = {}, query = {}, h
                 if (idOrSub === 'stats' && m === 'GET') return await asistenciaCtrl.getStats(query, headers);
                 if (idOrSub === 'masivo' && m === 'POST') return await asistenciaCtrl.registerMassive(body, headers);
                 const id = parseInt(idOrSub, 10);
+                const sub2 = segments[2];
+                if (sub2 === 'bloqueo' && m === 'PUT') return await asistenciaCtrl.toggleBloqueo(id, body, headers);
                 if (m === 'GET') return await asistenciaCtrl.getById(id, headers);
                 if (m === 'PUT') return await asistenciaCtrl.update(id, body, headers);
                 if (m === 'DELETE') return await asistenciaCtrl.delete(id, headers);
@@ -1873,6 +2320,59 @@ export async function handleRequest(method, pathname, { body = {}, query = {}, h
                 if (sub2 === 'estado' && m === 'PATCH') return await usuarioCtrl.setActivo(id, body, headers);
                 if (m === 'GET') return await usuarioCtrl.getById(id, headers);
                 if (m === 'PUT') return await usuarioCtrl.update(id, body, headers);
+                return notFound('Ruta no encontrada');
+            }
+            case 'sucursales': {
+                const idOrSub = segments[1];
+                if (!idOrSub) {
+                    if (m === 'GET') return await sucursalCtrl.getAll(query, headers);
+                    if (m === 'POST') return await sucursalCtrl.create(body, headers);
+                    return notFound('Ruta no encontrada');
+                }
+                const sucId = parseInt(idOrSub, 10);
+                const sucSub2 = segments[2];
+                if (sucSub2 === 'stats' && m === 'GET') return await sucursalCtrl.getStats(sucId, headers);
+                if (m === 'GET') return await sucursalCtrl.getById(sucId, headers);
+                if (m === 'PUT') return await sucursalCtrl.update(sucId, body, headers);
+                if (m === 'DELETE') return await sucursalCtrl.delete(sucId, headers);
+                return notFound('Ruta no encontrada');
+            }
+            case 'horarios-generales': {
+                const idOrSub = segments[1];
+                if (!idOrSub) {
+                    if (m === 'GET') return await horarioGeneralCtrl.getAll(query, headers);
+                    if (m === 'POST') return await horarioGeneralCtrl.create(body, headers);
+                    return notFound('Ruta no encontrada');
+                }
+                if (idOrSub === 'docente' && m === 'GET') {
+                    const docenteId = parseInt(segments[2], 10);
+                    return await horarioGeneralCtrl.getByDocente(docenteId, headers);
+                }
+                const hgId = parseInt(idOrSub, 10);
+                if (m === 'GET') return await horarioGeneralCtrl.getById(hgId, headers);
+                if (m === 'PUT') return await horarioGeneralCtrl.update(hgId, body, headers);
+                if (m === 'DELETE') return await horarioGeneralCtrl.delete(hgId, headers);
+                return notFound('Ruta no encontrada');
+            }
+            case 'reportes': {
+                const sub = segments[1] || '';
+                if (sub === 'financiero' && m === 'GET') return await reporteCtrl.getFinanciero(query, headers);
+                if (sub === 'asistencia' && m === 'GET') return await reporteCtrl.getAsistencia(query, headers);
+                if (sub === 'planilla' && m === 'GET') return await reporteCtrl.getPlanilla(query, headers);
+                return notFound('Ruta no encontrada');
+            }
+            case 'tutores': {
+                const sub = segments[1] || '';
+                if (!sub) {
+                    if (m === 'GET') return await tutorCtrl.getAll(query, headers);
+                    return notFound('Ruta no encontrada');
+                }
+                if (sub === 'search' && m === 'GET') return await tutorCtrl.search(query, headers);
+                if (sub === 'cedula') {
+                    const documento = segments[2] || '';
+                    if (m === 'GET' && documento) return await tutorCtrl.getByCedula(documento, headers);
+                    return notFound('Ruta no encontrada');
+                }
                 return notFound('Ruta no encontrada');
             }
             case 'health':

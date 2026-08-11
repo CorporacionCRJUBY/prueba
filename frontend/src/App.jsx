@@ -25,6 +25,10 @@ import AdminAsistencias from './pages/Admin/Asistencias';
 import AdminPensiones from './pages/Admin/Pensiones';
 import AdminPagos from './pages/Admin/Pagos';
 import AdminUsuarios from './pages/Admin/Usuarios';
+import AdminHorarioGeneral from './pages/Admin/HorarioGeneral';
+import AdminSucursales from './pages/Admin/Sucursales';
+import AdminBuscadorTutores from './pages/Admin/BuscadorTutores';
+import AdminReportes from './pages/Admin/Reportes';
 import ExpedienteEstudiante from './components/features/estudiantes/ExpedienteEstudiante';
 import EstudianteFormPage from './components/features/estudiantes/EstudianteFormPage';
 import DocenteDetail from './components/features/docentes/DocenteDetail';
@@ -35,6 +39,7 @@ import DocenteDashboard from './pages/Docente/Dashboard';
 import DocenteCursos from './pages/Docente/Cursos';
 import DocenteEvaluaciones from './pages/Docente/Evaluaciones';
 import DocenteAsistencias from './pages/Docente/Asistencias';
+import DocenteHorario from './pages/Docente/Horario';
 
 // Pages - Estudiante
 import EstudianteDashboard from './pages/Estudiante/Dashboard';
@@ -51,8 +56,7 @@ import PadresPagos from './pages/Padres/Pagos';
 import AdminLayout from './components/layout/AdminLayout';
 import AuthLayout from './components/layout/AuthLayout';
 
-// CSS
-import './assets/css/App.css';
+// (Los estilos se cargan centralizadamente desde src/index.css)
 
 // ============================================================
 // COMPONENTES DE PROTECCIÓN DE RUTAS
@@ -132,6 +136,10 @@ const AdminRoutes = () => (
         <Route path="/asistencias" element={<AdminAsistencias />} />
         <Route path="/pensiones" element={<AdminPensiones />} />
         <Route path="/pagos" element={<AdminPagos />} />
+        <Route path="/horario" element={<AdminHorarioGeneral />} />
+        <Route path="/sucursales" element={<AdminSucursales />} />
+        <Route path="/buscador-tutores" element={<AdminBuscadorTutores />} />
+        <Route path="/reportes" element={<AdminReportes />} />
         <Route
           path="/usuarios"
           element={
@@ -155,6 +163,7 @@ const DocenteRoutes = () => (
         <Route path="/cursos" element={<DocenteCursos />} />
         <Route path="/evaluaciones" element={<DocenteEvaluaciones />} />
         <Route path="/asistencias" element={<DocenteAsistencias />} />
+        <Route path="/horario" element={<DocenteHorario />} />
         <Route path="/perfil" element={<MiPerfil />} />
       </Routes>
     </AdminLayout>
@@ -220,18 +229,6 @@ function App() {
             <Login />
           </AuthLayout>
         } 
-      />
-      
-      {/* Perfil Route - accessible to all authenticated users */}
-      <Route
-        path="/perfil"
-        element={
-          <ProtectedRoute>
-            <AdminLayout>
-              <MiPerfil />
-            </AdminLayout>
-          </ProtectedRoute>
-        }
       />
       
       {/* Admin Routes */}

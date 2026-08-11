@@ -1,4 +1,12 @@
-// src/api/asistencias.js
+/**
+ * ============================================
+ * ASISTENCIAS · API de asistencia escolar
+ * ============================================
+ * Servicio de cliente para el recurso /asistencias.
+ * Operaciones CRUD + registro masivo + estadísticas.
+ * Todas las peticiones pasan por el adaptador browser (SQLite WASM).
+ */
+
 import api from './axios';
 
 export default {
@@ -9,4 +17,5 @@ export default {
   delete: (id) => api.delete(`/asistencias/${id}`),
   getStats: (params) => api.get('/asistencias/stats', { params }),
   registerMassive: (data) => api.post('/asistencias/masivo', data),
+  toggleBloqueo: (id, bloqueado) => api.put(`/asistencias/${id}/bloqueo`, { bloqueado }),
 };

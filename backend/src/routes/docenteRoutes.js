@@ -46,6 +46,20 @@ router.get(
 );
 
 router.get(
+    '/:id/perfil',
+    auth,
+    validateId,
+    docenteController.getProfile
+);
+
+router.get(
+    '/:id/asistencias',
+    auth,
+    validateId,
+    docenteController.getAsistencias
+);
+
+router.get(
     '/:id',
     auth,
     validateId,

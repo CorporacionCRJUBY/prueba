@@ -143,52 +143,6 @@ const CursosList = () => {
         />
       </Modal>
 
-      <style>{`
-        .search-field {
-          padding: var(--spacing-2) var(--spacing-3) var(--spacing-2) 36px;
-          border: 2px solid var(--border-color);
-          border-radius: var(--radius-md);
-          font-size: var(--text-sm);
-          width: 250px;
-          background: var(--bg-input);
-          color: var(--text-primary);
-          min-height: 44px;
-        }
-        .search-field:focus {
-          outline: none;
-          border-color: var(--primary-500);
-          box-shadow: 0 0 0 3px var(--primary-100);
-        }
-        .search-icon {
-          position: absolute;
-          left: var(--spacing-3);
-          top: 50%;
-          transform: translateY(-50%);
-          color: var(--text-secondary);
-        }
-        .search-input {
-          position: relative;
-        }
-        .sr-only {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          padding: 0;
-          margin: -1px;
-          overflow: hidden;
-          clip: rect(0, 0, 0, 0);
-          border: 0;
-        }
-        @media (max-width: 768px) {
-          .page-actions {
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .search-field {
-            width: 100%;
-          }
-        }
-      `}</style>
     </div>
   );
 };

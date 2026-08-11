@@ -1,4 +1,11 @@
-// src/api/pagos.js
+/**
+ * ============================================
+ * PAGOS · API de pagos
+ * ============================================
+ * Servicio de cliente para el recurso /pagos.
+ * Operaciones CRUD + estadísticas.
+ */
+
 import api from './axios';
 
 export default {

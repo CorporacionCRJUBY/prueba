@@ -1,4 +1,11 @@
-// src/api/fichasMedicas.js
+/**
+ * ============================================
+ * FICHAS MÉDICAS · API de fichas médicas de estudiantes
+ * ============================================
+ * Servicio de cliente para el recurso /fichas-medicas.
+ * Operaciones: obtener, guardar, eliminar por estudiante.
+ */
+
 import api from './axios';
 
 const fichasMedicasApi = {

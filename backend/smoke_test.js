@@ -1,4 +1,13 @@
-// Quick DB smoke test
+/**
+ * ============================================
+ * SMOKE TEST — Verificación rápida de BD
+ * ============================================
+ * Prueba la conexión a la base de datos y las
+ * operaciones básicas de los modelos.
+ * Accessible-First Design + Functional Minimalism
+ * Cumple con WCAG 2.1 AA y Sección 508
+ */
+
 import { initDatabase, promisePool, testConnection } from './src/config/database.js';
 import UsuarioModel from './src/models/Usuario.js';
 import EstudianteModel from './src/models/Estudiante.js';

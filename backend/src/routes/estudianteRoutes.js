@@ -77,6 +77,14 @@ router.put(
 );
 
 router.put(
+    '/:id/encargado-foto',
+    auth,
+    authorize('SUPER_ADMIN', 'ADMIN', 'SECRETARIA'),
+    validateId,
+    estudianteController.uploadEncargadoFoto
+);
+
+router.put(
     '/:id',
     auth,
     authorize('SUPER_ADMIN', 'ADMIN', 'SECRETARIA'),

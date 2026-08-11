@@ -8,7 +8,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { evaluacionesApi, cursosApi } from '../../api';
+import { evaluacionesApi, cursosApi, docentesApi } from '../../api';
 import Input from '../../components/common/Input';
 import Table from '../../components/common/Table';
 import Button from '../../components/common/Button';
@@ -38,7 +38,14 @@ const DocenteEvaluaciones = () => {
     const loadEvaluaciones = async () => {
       try {
         setLoading(true);
-        const cursosRes = await cursosApi.getAll({ docente_id: user?.id });
+        // Find the docente record matching the current user by email
+        const docentesRes = await docentesApi.getAll();
+        const docentes = docentesRes.data || [];
+        const myDocente = docentes.find(
+          (d) => d.email === user?.email || d.numero_documento === user?.username || d.usuario_id === user?.id
+        );
+        const docenteId = myDocente?.id || user?.id;
+        const cursosRes = await cursosApi.getAll({ docente_id: docenteId });
         const cursosData = cursosRes.data || [];
         setCursos(cursosData);
         const cursosIds = cursosData.map(c => c.id);
@@ -393,166 +400,6 @@ const DocenteEvaluaciones = () => {
         )}
       </Modal>
 
-      <style>{`
-        .fade-in {
-          animation: fadeIn 0.4s ease;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .fade-in {
-            animation: none;
-          }
-        }
-        .docente-evaluaciones {
-          padding: var(--spacing-6);
-        }
-        .page-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: var(--spacing-4);
-          flex-wrap: wrap;
-          gap: var(--spacing-4);
-        }
-        .page-title {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-          margin: 0;
-        }
-        .page-subtitle {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin: var(--spacing-1) 0 0;
-        }
-        .stats-badge {
-          display: flex;
-          gap: var(--spacing-3);
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-        }
-        .stats-publicadas {
-          color: var(--success);
-        }
-        .stats-pendientes {
-          color: var(--warning);
-        }
-        .filter-bar {
-          display: flex;
-          gap: var(--spacing-2);
-          margin-bottom: var(--spacing-4);
-          flex-wrap: wrap;
-          align-items: center;
-        }
-        .filter-label {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          padding: var(--spacing-1) 0;
-        }
-        .filter-btn {
-          padding: var(--spacing-1) var(--spacing-3);
-          border: 2px solid var(--border-color);
-          border-radius: var(--radius-full);
-          background: var(--bg-card);
-          cursor: pointer;
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          transition: all 0.3s ease;
-          font-family: var(--font-family);
-          min-height: 36px;
-        }
-        .filter-btn:focus-visible {
-          outline: 3px solid var(--primary-500);
-          outline-offset: 2px;
-        }
-        .filter-btn.active {
-          border-color: var(--primary-500);
-          background: var(--primary-50);
-          color: var(--primary-500);
-          font-weight: var(--font-weight-medium);
-        }
-        .filter-btn:hover:not(.active) {
-          background: var(--gray-50);
-        }
-        .actions {
-          display: flex;
-          gap: var(--spacing-1);
-          flex-wrap: wrap;
-        }
-        .modal-evaluacion-info {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-2);
-          margin-bottom: var(--spacing-4);
-          padding: var(--spacing-3);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-        }
-        .notas-form-table {
-          width: 100%;
-          border-collapse: collapse;
-        }
-        .notas-form-table th,
-        .notas-form-table td {
-          text-align: left;
-          padding: var(--spacing-2);
-          border-bottom: 1px solid var(--border-color);
-          vertical-align: middle;
-        }
-        .notas-form-table .form-group {
-          margin-bottom: 0;
-        }
-        .sr-only {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          padding: 0;
-          margin: -1px;
-          overflow: hidden;
-          clip: rect(0, 0, 0, 0);
-          white-space: nowrap;
-          border: 0;
-        }
-        @media (max-width: 768px) {
-          .docente-evaluaciones {
-            padding: var(--spacing-4);
-          }
-          .page-header {
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .modal-evaluacion-info {
-            grid-template-columns: 1fr;
-          }
-          .filter-bar {
-            gap: var(--spacing-1);
-          }
-          .filter-btn {
-            font-size: var(--text-xs);
-            padding: var(--spacing-1) var(--spacing-2);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .filter-btn {
-            transition: none;
-          }
-        }
-        @media (prefers-contrast: high) {
-          .filter-btn {
-            border: 2px solid var(--text-secondary);
-          }
-          .filter-btn.active {
-            border: 2px solid var(--text-primary);
-          }
-          .filter-btn:focus-visible {
-            outline: 3px solid var(--text-primary);
-            outline-offset: 3px;
-          }
-        }
-      `}</style>
     </div>
   );
 };

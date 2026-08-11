@@ -86,12 +86,12 @@ const Login = () => {
       <div className="login-header">
         <img 
           src={`${import.meta.env.BASE_URL}logo.png`}
-          alt="Logotipo ACADEMIX - Programa de Administración Académica" 
+          alt="Logotipo New Direction Academy - Academic Administration Program" 
           className="auth-logo-img"
           style={{
             display: 'block',
             margin: '0 auto var(--spacing-4)',
-            maxWidth: '112px',
+            maxWidth: '160px',
             width: '100%',
             height: 'auto'
           }}
@@ -99,7 +99,7 @@ const Login = () => {
             e.target.style.display = 'none';
           }}
         />
-        <h1>ACADEMIX</h1>
+        <h1>NEW DIRECTION ACADEMY</h1>
         <p className="subtitle">PROGRAMA DE ADMINISTRACIÓN ACADÉMICA</p>
         <p className="subtitle-en">Academic Administration Program</p>
       </div>
@@ -159,151 +159,6 @@ const Login = () => {
         </div>
       </div>
 
-      <style>{`
-        /* === HEADER DEL LOGIN === */
-        .login-header {
-          text-align: center;
-          margin-bottom: var(--spacing-6);
-          position: relative;
-        }
-        .login-header h1 {
-          font-size: var(--text-3xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--primary-900);
-          letter-spacing: 3px;
-          margin: 0;
-          line-height: 1.2;
-          position: relative;
-          display: inline-block;
-        }
-        .login-header h1::after {
-          content: '';
-          display: block;
-          width: 48px;
-          height: 3px;
-          background: var(--accent);
-          border-radius: var(--radius-full);
-          margin: var(--spacing-2) auto 0;
-        }
-        .login-header .subtitle {
-          font-size: var(--text-sm);
-          font-weight: var(--font-weight-medium);
-          color: var(--primary-700);
-          letter-spacing: 1px;
-          margin: var(--spacing-2) 0 0;
-          text-transform: uppercase;
-        }
-        .login-header .subtitle-en {
-          font-size: var(--text-xs);
-          color: var(--text-secondary);
-          letter-spacing: 0.5px;
-          margin: var(--spacing-1) 0 0;
-          font-style: italic;
-        }
-        
-        /* === FORMULARIO === */
-        .login-form {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-4);
-        }
-        
-        /* === DIVISOR === */
-        .auth-divider {
-          display: flex;
-          align-items: center;
-          margin: var(--spacing-4) 0;
-          color: var(--text-secondary);
-          font-size: var(--text-sm);
-          font-weight: var(--font-weight-medium);
-        }
-        .auth-divider::before,
-        .auth-divider::after {
-          content: '';
-          flex: 1;
-          height: 1px;
-          background: linear-gradient(to right, transparent, var(--accent), transparent);
-        }
-        .auth-divider::before {
-          margin-right: var(--spacing-4);
-        }
-        .auth-divider::after {
-          margin-left: var(--spacing-4);
-        }
-        
-        /* === FOOTER === */
-        .auth-footer {
-          margin-top: var(--spacing-4);
-          text-align: center;
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-        }
-        .auth-footer a {
-          color: var(--primary-500);
-          text-decoration: none;
-          font-weight: var(--font-weight-medium);
-        }
-        .auth-footer a:hover {
-          text-decoration: underline;
-        }
-        
-        /* === CREDENCIALES DEMO === */
-        .demo-credentials {
-          display: flex;
-          justify-content: center;
-          gap: var(--spacing-4);
-          flex-wrap: wrap;
-          font-size: var(--text-xs);
-          margin-top: var(--spacing-3);
-          padding: var(--spacing-3) var(--spacing-4);
-          background: var(--secondary-50);
-          border-radius: var(--radius-md);
-          border: 1px solid var(--secondary-200);
-        }
-        .demo-credentials span {
-          display: inline-flex;
-          align-items: center;
-          gap: var(--spacing-2);
-        }
-        .demo-label {
-          color: var(--text-secondary);
-          font-weight: var(--font-weight-medium);
-        }
-        .demo-value {
-          color: var(--text-primary);
-          font-weight: var(--font-weight-semibold);
-          font-family: 'JetBrains Mono', monospace;
-          background: var(--gray-100);
-          padding: 1px 8px;
-          border-radius: var(--radius-sm);
-        }
-        
-        /* === RESPONSIVE === */
-        @media (max-width: 480px) {
-          .demo-credentials {
-            flex-direction: column;
-            gap: var(--spacing-2);
-            align-items: center;
-          }
-          .demo-credentials span {
-            width: 100%;
-            justify-content: center;
-          }
-          .login-header h1 {
-            font-size: var(--text-2xl);
-          }
-        }
-        
-        /* === ALTO CONTRASTE === */
-        @media (prefers-contrast: high) {
-          .demo-credentials {
-            border: 2px solid var(--text-secondary);
-          }
-          .demo-value {
-            border: 1px solid var(--text-secondary);
-          }
-        }
-      `}</style>
     </AuthLayout>
   );
 };

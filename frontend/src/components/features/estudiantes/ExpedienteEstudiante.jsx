@@ -30,7 +30,7 @@ const fmtMoneda = (value) => {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(value);
 };
 
-const asistenciaLabel = { P: 'Presente', FI: 'Falta Injustificada', T: 'Tardanza', FJ: 'Falta Justificada' };
+const asistenciaLabel = { P: 'Presente', FI: 'Falta Injustificada', T: 'Tardía', FJ: 'Falta Justificada' };
 
 const DIAS_SEMANA = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
 const DIAS_LABEL = { LUNES: 'Lunes', MARTES: 'Martes', MIERCOLES: 'Miércoles', JUEVES: 'Jueves', VIERNES: 'Viernes', SABADO: 'Sábado', DOMINGO: 'Domingo' };
@@ -46,6 +46,7 @@ const ExpedienteEstudiante = () => {
   const [showHorarioForm, setShowHorarioForm] = useState(false);
   const [horarioEdit, setHorarioEdit] = useState(null);
   const [horarioSaving, setHorarioSaving] = useState(false);
+  const [encargadoUploading, setEncargadoUploading] = useState({ frontal: false, posterior: false });
   const [horarioForm, setHorarioForm] = useState({
     curso_id: '', dia_semana: 'LUNES', hora_inicio: '08:00', hora_fin: '09:00',
     aula: '', docente_nombre: '', observaciones: ''
@@ -110,6 +111,44 @@ const ExpedienteEstudiante = () => {
       ...prev,
       estudiante: { ...prev.estudiante, foto_url: response.data?.foto_url || base64 }
     }));
+  };
+
+  const handleEncargadoFotoUpload = async (lado, base64) => {
+    if (!estudiante.id) return;
+    setEncargadoUploading(prev => ({ ...prev, [lado]: true }));
+    try {
+      const response = await estudiantesApi.uploadEncargadoFoto(estudiante.id, lado, base64);
+      const fotoUrl = response.data?.foto_url || response.data?.[`encargado_foto_${lado}`] || base64;
+      setExpediente(prev => ({
+        ...prev,
+        estudiante: { ...prev.estudiante, [`encargado_foto_${lado}`]: fotoUrl }
+      }));
+      toast.success(`Cédula del encargado (${lado === 'frontal' ? 'anverso' : 'reverso'}) escaneada correctamente`);
+    } catch (error) {
+      const message = error.response?.data?.message || error.message || 'Error al escanear la cédula';
+      toast.error(message);
+    } finally {
+      setEncargadoUploading(prev => ({ ...prev, [lado]: false }));
+    }
+  };
+
+  const handleEncargadoFileSelect = (e, lado) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const ALLOWED = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!ALLOWED.includes(file.type)) {
+      toast.error('Formato no permitido. Usa JPG, PNG o WEBP');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('La imagen no debe superar 5MB');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => handleEncargadoFotoUpload(lado, ev.target.result);
+    reader.onerror = () => toast.error('No se pudo leer el archivo seleccionado');
+    reader.readAsDataURL(file);
   };
 
   // ---- Horarios helpers ----
@@ -319,6 +358,78 @@ const ExpedienteEstudiante = () => {
             No se ha registrado un encargado para este estudiante.
           </div>
         )}
+
+        {/* ---- ESCANEO DE CÉDULA DEL ENCARGADO (anverso/reverso) ---- */}
+        <div className="encargado-cedula-scan">
+          <div className="encargado-cedula-title">🪪 Escaneo de Cédula del Encargado</div>
+          <div className="encargado-cedula-grid">
+            {/* Anverso (frontal) */}
+            <div className="cedula-scan-card">
+              <div className="cedula-scan-label">Anverso (Frontal)</div>
+              <label className="cedula-scan-preview" tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById(`encargado-foto-frontal-${estudiante.id}`)?.click(); } }}>
+                {estudiante.encargado_foto_frontal ? (
+                  <img src={estudiante.encargado_foto_frontal} alt="Cédula anverso" className="cedula-scan-img" />
+                ) : (
+                  <div className="cedula-scan-placeholder">
+                    <span className="cedula-scan-icon">🪪</span>
+                    <span className="cedula-scan-text">Subir anverso</span>
+                  </div>
+                )}
+                {encargadoUploading.frontal && (
+                  <div className="cedula-scan-overlay"><span>Subiendo...</span></div>
+                )}
+              </label>
+              <input
+                id={`encargado-foto-frontal-${estudiante.id}`}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => handleEncargadoFileSelect(e, 'frontal')}
+                style={{ display: 'none' }}
+                aria-label="Escanear anverso de cédula del encargado"
+              />
+              {estudiante.encargado_foto_frontal && (
+                <button className="cedula-scan-btn cedula-scan-replace" type="button"
+                  onClick={() => document.getElementById(`encargado-foto-frontal-${estudiante.id}`)?.click()}>
+                  🔄 Reemplazar
+                </button>
+              )}
+            </div>
+
+            {/* Reverso (posterior) */}
+            <div className="cedula-scan-card">
+              <div className="cedula-scan-label">Reverso (Posterior)</div>
+              <label className="cedula-scan-preview" tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById(`encargado-foto-posterior-${estudiante.id}`)?.click(); } }}>
+                {estudiante.encargado_foto_posterior ? (
+                  <img src={estudiante.encargado_foto_posterior} alt="Cédula reverso" className="cedula-scan-img" />
+                ) : (
+                  <div className="cedula-scan-placeholder">
+                    <span className="cedula-scan-icon">🪪</span>
+                    <span className="cedula-scan-text">Subir reverso</span>
+                  </div>
+                )}
+                {encargadoUploading.posterior && (
+                  <div className="cedula-scan-overlay"><span>Subiendo...</span></div>
+                )}
+              </label>
+              <input
+                id={`encargado-foto-posterior-${estudiante.id}`}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => handleEncargadoFileSelect(e, 'posterior')}
+                style={{ display: 'none' }}
+                aria-label="Escanear reverso de cédula del encargado"
+              />
+              {estudiante.encargado_foto_posterior && (
+                <button className="cedula-scan-btn cedula-scan-replace" type="button"
+                  onClick={() => document.getElementById(`encargado-foto-posterior-${estudiante.id}`)?.click()}>
+                  🔄 Reemplazar
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
 
         <div className="grid grid-cols-2" style={{ gap: '20px', marginTop: '16px' }}>
           <div className="familiar-card">
@@ -670,256 +781,6 @@ const ExpedienteEstudiante = () => {
         onSaved={cargarExpediente}
       />
 
-      <style>{`
-        .expediente-page {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-4);
-        }
-        .expediente-banner {
-          display: flex;
-          align-items: center;
-          gap: var(--spacing-5);
-          padding: var(--spacing-5);
-          background: linear-gradient(135deg, var(--bg-card), var(--gray-50));
-          border-radius: var(--radius-lg);
-          border: 1px solid var(--border-color);
-          box-shadow: var(--shadow-sm);
-        }
-        .expediente-banner-info h2 {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          margin: 0 0 var(--spacing-2);
-          color: var(--text-primary);
-        }
-        .expediente-banner-meta {
-          display: flex;
-          gap: var(--spacing-3);
-          flex-wrap: wrap;
-          align-items: center;
-        }
-        .expediente-banner-meta span {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-        }
-        .expediente-banner-meta .mono {
-          font-family: monospace;
-          background: var(--gray-100);
-          padding: 2px 8px;
-          border-radius: var(--radius-sm);
-        }
-        .expediente-kpis {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-          gap: var(--spacing-4);
-        }
-        .expediente-section {
-          margin-bottom: var(--spacing-4);
-        }
-        .text-center { text-align: center; }
-        .text-muted { color: var(--text-secondary); }
-        .mono { font-family: monospace; }
-        .grid { display: grid; }
-        .grid-cols-2 { grid-template-columns: 1fr 1fr; }
-        .expediente-emergencia {
-          background: var(--warning-light, #fff8e1);
-          padding: var(--spacing-3);
-          border-radius: var(--radius-md);
-          border-left: 4px solid var(--warning, #f5a623);
-        }
-
-        /* Encargado highlight */
-        .expediente-encargado-highlight {
-          background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.08));
-          border: 2px solid rgba(99, 102, 241, 0.3);
-          border-radius: var(--radius-lg);
-          padding: 16px 20px;
-        }
-        .encargado-badge {
-          display: inline-block;
-          background: linear-gradient(135deg, #6366f1, #a855f7);
-          color: #fff;
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 1px;
-          padding: 3px 10px;
-          border-radius: 20px;
-          margin-bottom: 8px;
-        }
-        .encargado-nombre {
-          font-size: var(--text-lg);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-          margin-bottom: 8px;
-        }
-        .encargado-detalles {
-          display: flex;
-          gap: 16px;
-          flex-wrap: wrap;
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin-top: 4px;
-        }
-
-        /* Cards de padre/madre */
-        .familiar-card {
-          background: var(--bg-card);
-          border: 1px solid var(--border-color);
-          border-radius: var(--radius-md);
-          padding: 14px 16px;
-        }
-        .familiar-card-title {
-          font-weight: var(--font-weight-semibold);
-          font-size: var(--text-sm);
-          margin-bottom: 8px;
-          padding-bottom: 6px;
-          border-bottom: 1px solid var(--border-color);
-        }
-
-        /* Horarios grid */
-        .horarios-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-          gap: 14px;
-        }
-        .horario-dia-card {
-          background: var(--bg-card);
-          border: 1px solid var(--border-color);
-          border-radius: var(--radius-md);
-          overflow: hidden;
-        }
-        .horario-dia-header {
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
-          color: #fff;
-          font-weight: 700;
-          font-size: var(--text-sm);
-          padding: 8px 12px;
-          text-align: center;
-        }
-        .horario-dia-body {
-          padding: 10px;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-        .horario-bloque {
-          background: var(--gray-50, #f9fafb);
-          border-left: 3px solid #6366f1;
-          border-radius: var(--radius-sm);
-          padding: 8px 10px;
-          position: relative;
-        }
-        .horario-bloque-time {
-          font-size: 12px;
-          font-weight: 700;
-          color: #6366f1;
-        }
-        .horario-bloque-curso {
-          font-weight: var(--font-weight-semibold);
-          font-size: var(--text-sm);
-          margin-top: 2px;
-        }
-        .horario-bloque-aula, .horario-bloque-docente {
-          font-size: 11px;
-          color: var(--text-secondary);
-          margin-top: 2px;
-        }
-        .horario-bloque-actions {
-          position: absolute;
-          top: 6px;
-          right: 6px;
-          display: flex;
-          gap: 4px;
-        }
-        .horario-btn-edit, .horario-btn-del {
-          border: none;
-          background: rgba(255,255,255,0.8);
-          border-radius: 4px;
-          padding: 2px 6px;
-          cursor: pointer;
-          font-size: 12px;
-          transition: background 0.2s;
-        }
-        .horario-btn-edit:hover { background: #e0e7ff; }
-        .horario-btn-del:hover { background: #fee2e2; }
-
-        /* Horario modal */
-        .horario-modal-overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(0,0,0,0.5);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 1000;
-          padding: 16px;
-        }
-        .horario-modal {
-          background: var(--bg-card);
-          border-radius: var(--radius-lg);
-          width: 100%;
-          max-width: 520px;
-          max-height: 90vh;
-          overflow-y: auto;
-          box-shadow: var(--shadow-lg);
-        }
-        .horario-modal-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 16px 20px;
-          border-bottom: 1px solid var(--border-color);
-        }
-        .horario-modal-header h3 {
-          margin: 0;
-          font-size: var(--text-lg);
-        }
-        .horario-modal-close {
-          border: none;
-          background: transparent;
-          font-size: 18px;
-          cursor: pointer;
-          color: var(--text-secondary);
-        }
-        .horario-form {
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-4);
-        }
-        .form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-4);
-        }
-        .form-actions {
-          display: flex;
-          justify-content: flex-end;
-          gap: var(--spacing-3);
-          padding-top: var(--spacing-2);
-          border-top: 1px solid var(--border-color);
-        }
-
-        .fade-in { animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .fade-in { animation: none; }
-        }
-        @media (max-width: 768px) {
-          .expediente-banner { flex-direction: column; text-align: center; }
-          .expediente-banner-meta { justify-content: center; }
-          .grid-cols-2 { grid-template-columns: 1fr; }
-          .expediente-kpis { grid-template-columns: 1fr 1fr; }
-          .form-row { grid-template-columns: 1fr; }
-          .horarios-grid { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 480px) {
-          .expediente-kpis { grid-template-columns: 1fr; }
-        }
-      `}</style>
     </div>
   );
 };

@@ -1,17 +1,17 @@
-# Normaliza los finales de línea a LF para todo el código del proyecto,
-# sin importar el sistema operativo de quien hace commit (Windows/Mac/Linux).
-# Esto evita diffs gigantes donde TODO un archivo aparece "modificado"
-# solo porque cambió CRLF <-> LF, sin cambios reales de contenido.
-* text=auto eol=lf
+# # Normaliza los finales de línea a LF para todo el código del proyecto,
+# # sin importar el sistema operativo de quien hace commit (Windows/Mac/Linux).
+# # Esto evita diffs gigantes donde TODO un archivo aparece "modificado"
+# # solo porque cambió CRLF <-> LF, sin cambios reales de contenido.
+# * text=auto eol=lf
 
-# Binarios: nunca tocar sus bytes
-*.png binary
-*.jpg binary
-*.jpeg binary
-*.gif binary
-*.webp binary
-*.ico binary
-*.woff binary
-*.woff2 binary
-*.ttf binary
-*.eot binary
+# # Binarios: nunca tocar sus bytes
+# *.png binary
+# *.jpg binary
+# *.jpeg binary
+# *.gif binary
+# *.webp binary
+# *.ico binary
+# *.woff binary
+# *.woff2 binary
+# *.ttf binary
+# *.eot binary

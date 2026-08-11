@@ -31,6 +31,10 @@ import pensionRoutes from './routes/pensionRoutes.js';
 import pagoRoutes from './routes/pagoRoutes.js';
 import fichaMedicaRoutes from './routes/fichaMedicaRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
+import sucursalRoutes from './routes/sucursalRoutes.js';
+import horarioGeneralRoutes from './routes/horarioGeneralRoutes.js';
+import reporteRoutes from './routes/reporteRoutes.js';
+import tutorRoutes from './routes/tutorRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -113,6 +117,10 @@ app.use('/api/pensiones', pensionRoutes);
 app.use('/api/pagos', pagoRoutes);
 app.use('/api/fichas-medicas', fichaMedicaRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/sucursales', sucursalRoutes);
+app.use('/api/horarios-generales', horarioGeneralRoutes);
+app.use('/api/reportes', reporteRoutes);
+app.use('/api/tutores', tutorRoutes);
 
 // ============================================================
 // MANEJO DE ERRORES Y SPA FALLBACK

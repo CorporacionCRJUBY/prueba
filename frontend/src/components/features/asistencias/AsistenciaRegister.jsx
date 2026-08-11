@@ -132,7 +132,7 @@ const AsistenciaRegister = ({ onSuccess, onCancel }) => {
           onChange={handleChange}
           options={[
             { value: 'P', label: 'Presente' },
-            { value: 'T', label: 'Tardanza' },
+            { value: 'T', label: 'Tardía' },
             { value: 'FJ', label: 'Falta Justificada' },
             { value: 'FI', label: 'Falta Injustificada' }
           ]}
@@ -167,31 +167,6 @@ const AsistenciaRegister = ({ onSuccess, onCancel }) => {
         </Button>
       </div>
 
-      <style>{`
-        .asistencia-form {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-4);
-        }
-        .form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-4);
-        }
-        .form-actions {
-          display: flex;
-          justify-content: flex-end;
-          gap: var(--spacing-3);
-          margin-top: var(--spacing-4);
-          padding-top: var(--spacing-4);
-          border-top: 1px solid var(--border-color);
-        }
-        @media (max-width: 768px) {
-          .form-row {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
     </form>
   );
 };

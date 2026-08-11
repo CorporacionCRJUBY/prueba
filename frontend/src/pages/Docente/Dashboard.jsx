@@ -8,7 +8,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { cursosApi, asistenciasApi } from '../../api';
+import { cursosApi, asistenciasApi, docentesApi } from '../../api';
 import KpiCard from '../../components/features/dashboard/KpiCard';
 import Spinner from '../../components/common/Spinner';
 import Card from '../../components/common/Card';
@@ -31,7 +31,14 @@ const DocenteDashboard = () => {
     const loadData = async () => {
       try {
         setLoading(true);
-        const cursosRes = await cursosApi.getAll({ docente_id: user?.id });
+        // Find the docente record matching the current user by email
+        const docentesRes = await docentesApi.getAll();
+        const docentes = docentesRes.data || [];
+        const myDocente = docentes.find(
+          (d) => d.email === user?.email || d.numero_documento === user?.username || d.usuario_id === user?.id
+        );
+        const docenteId = myDocente?.id || user?.id;
+        const cursosRes = await cursosApi.getAll({ docente_id: docenteId });
         const cursosData = cursosRes.data || [];
         setCursos(cursosData);
         
@@ -210,164 +217,6 @@ const DocenteDashboard = () => {
         </Card>
       </div>
 
-      <style>{`
-        .fade-in {
-          animation: fadeIn 0.4s ease;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .fade-in {
-            animation: none;
-          }
-        }
-        .docente-dashboard {
-          padding: var(--spacing-6);
-        }
-        .page-header {
-          margin-bottom: var(--spacing-6);
-        }
-        .page-title {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-          margin: 0;
-        }
-        .page-subtitle {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin: var(--spacing-1) 0 0;
-        }
-        .dashboard-stats {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-          gap: var(--spacing-4);
-          margin-bottom: var(--spacing-6);
-        }
-        .dashboard-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-6);
-        }
-        .cursos-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-          gap: var(--spacing-3);
-        }
-        .curso-card {
-          padding: var(--spacing-3);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-          border: 1px solid var(--border-color);
-        }
-        .curso-card h4 {
-          margin: 0;
-          font-size: var(--text-base);
-          color: var(--text-primary);
-        }
-        .curso-card p {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin: var(--spacing-1) 0 var(--spacing-2);
-        }
-        .curso-hours {
-          font-size: var(--text-xs);
-          color: var(--text-secondary);
-          background: var(--gray-200);
-          padding: 2px 10px;
-          border-radius: var(--radius-full);
-        }
-        .curso-card-more {
-          padding: var(--spacing-3);
-          border-radius: var(--radius-md);
-          border: 1px dashed var(--border-color);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: var(--text-secondary);
-          font-size: var(--text-sm);
-        }
-        .empty-message {
-          color: var(--text-secondary);
-          text-align: center;
-          padding: var(--spacing-6) 0;
-          margin: 0;
-        }
-        .activities-list {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-2);
-        }
-        .activity-item {
-          display: flex;
-          align-items: center;
-          gap: var(--spacing-3);
-          padding: var(--spacing-2) var(--spacing-3);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-        }
-        .activity-icon {
-          font-size: var(--text-xl);
-        }
-        .activity-content {
-          flex: 1;
-        }
-        .activity-title {
-          font-weight: var(--font-weight-medium);
-          color: var(--text-primary);
-          font-size: var(--text-sm);
-        }
-        .activity-description {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-        }
-        .activity-time {
-          font-size: var(--text-xs);
-          color: var(--text-secondary);
-          background: var(--gray-200);
-          padding: 2px 10px;
-          border-radius: var(--radius-full);
-          white-space: nowrap;
-        }
-        @media (max-width: 1024px) {
-          .dashboard-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-        @media (max-width: 768px) {
-          .dashboard-stats {
-            grid-template-columns: 1fr 1fr;
-          }
-          .docente-dashboard {
-            padding: var(--spacing-4);
-          }
-          .cursos-grid {
-            grid-template-columns: 1fr;
-          }
-          .activity-item {
-            flex-wrap: wrap;
-          }
-          .activity-time {
-            width: 100%;
-            text-align: left;
-          }
-        }
-        @media (max-width: 480px) {
-          .dashboard-stats {
-            grid-template-columns: 1fr;
-          }
-        }
-        @media (prefers-contrast: high) {
-          .curso-card {
-            border: 2px solid var(--text-secondary);
-          }
-          .curso-card-more {
-            border: 2px dashed var(--text-secondary);
-          }
-        }
-      `}</style>
     </div>
   );
 };

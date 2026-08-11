@@ -1,4 +1,12 @@
-// src/api/estudiantes.js
+/**
+ * ============================================
+ * ESTUDIANTES · API de estudiantes
+ * ============================================
+ * Servicio de cliente para el recurso /estudiantes.
+ * Operaciones CRUD con validación de parámetros + estadísticas +
+ * expediente + siguiente código + subida de foto.
+ */
+
 import api from './axios';
 
 const estudiantesApi = {
@@ -163,6 +171,19 @@ const estudiantesApi = {
       console.log(`📤 PUT /estudiantes/${id}/foto`);
     }
     return api.put(`/estudiantes/${id}/foto`, { foto: fotoBase64 });
+  },
+
+  uploadEncargadoFoto: (id, lado, fotoBase64) => {
+    if (!id || isNaN(id)) {
+      throw new Error('ID de estudiante inválido');
+    }
+    if (!lado || (lado !== 'frontal' && lado !== 'posterior')) {
+      throw new Error('Lado debe ser "frontal" o "posterior"');
+    }
+    if (import.meta.env.DEV) {
+      console.log(`📤 PUT /estudiantes/${id}/encargado-foto (${lado})`);
+    }
+    return api.put(`/estudiantes/${id}/encargado-foto`, { lado, foto: fotoBase64 });
   }
 };
 

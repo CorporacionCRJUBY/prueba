@@ -1,4 +1,11 @@
-// src/api/dashboard.js
+/**
+ * ============================================
+ * DASHBOARD · API de métricas del panel
+ * ============================================
+ * Servicio de cliente para /dashboard.
+ * Endpoints: general, academic, financial.
+ */
+
 import api from './axios';
 
 export default {

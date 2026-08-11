@@ -1,97 +1,70 @@
 /**
- * ============================================
- * ADMIN LAYOUT STYLES
- * ============================================
+ * ============================================================
+ * ACADEMIX · ADMIN LAYOUT — Panel de administración
+ * ============================================================
  * Accessible-First Design + Functional Minimalism
  * Cumple con WCAG 2.1 AA y Sección 508
+ *
+ * Consume los design tokens de tokens.css.
+ * ============================================================
  */
 
 /* ============================================================
-   LAYOUT PRINCIPAL
+   ESTRUCTURA PRINCIPAL
    ============================================================ */
 .admin-layout {
   display: flex;
   min-height: 100vh;
   background: var(--bg-page);
 }
-
 .admin-layout:focus-visible {
   outline: 3px solid var(--primary-500);
   outline-offset: 2px;
 }
 
 /* ============================================================
-   SIDEBAR
+   ÁREA PRINCIPAL
    ============================================================ */
-.admin-layout__sidebar {
-  flex-shrink: 0;
-  width: 260px;
-  background: var(--bg-card);
-  border-right: 1px solid var(--border-color);
-  min-height: 100vh;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-  transition: width 0.3s ease;
-}
-
-.admin-layout__sidebar--collapsed {
-  width: 64px;
-}
-
-.admin-layout__sidebar:focus-visible {
-  outline: 3px solid var(--primary-500);
-  outline-offset: 2px;
-}
-
-/* ============================================================
-   CONTENIDO PRINCIPAL
-   ============================================================ */
-.admin-layout__main {
+.admin-main {
   flex: 1;
+  margin-left: var(--sidebar-width);
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-.admin-layout__main:focus-visible {
-  outline: 3px solid var(--primary-500);
-  outline-offset: 2px;
-}
-
-/* ============================================================
-   HEADER
-   ============================================================ */
-.admin-layout__header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
-  padding: 0 var(--spacing-6);
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.admin-layout__header:focus-visible {
-  outline: 3px solid var(--primary-500);
-  outline-offset: 2px;
+  transition: margin-left var(--transition-base);
 }
 
 /* ============================================================
    CONTENIDO
    ============================================================ */
-.admin-layout__content {
+.admin-content {
   flex: 1;
-  padding: var(--spacing-6);
-  background: var(--bg-page);
+  padding: var(--space-6) var(--space-8);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  width: 100%;
+}
+.admin-content:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
 }
 
-.admin-layout__content:focus-visible {
+/* ============================================================
+   OVERLAY (móvil)
+   ============================================================ */
+.admin-sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 34, 56, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: var(--z-overlay);
+  animation: ax-fade-in var(--transition-base);
+}
+.admin-sidebar-overlay:focus-visible {
   outline: 3px solid var(--primary-500);
   outline-offset: 2px;
 }
@@ -100,76 +73,21 @@
    RESPONSIVE
    ============================================================ */
 @media (max-width: 768px) {
-  .admin-layout__sidebar {
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    z-index: 200;
-    transform: translateX(-100%);
-    width: 280px;
-    transition: transform 0.3s ease;
+  .admin-main {
+    margin-left: 0;
   }
-  
-  .admin-layout__sidebar--mobile-open {
-    transform: translateX(0);
-  }
-  
-  .admin-layout__sidebar--collapsed {
-    width: 280px;
-  }
-  
-  .admin-layout__header {
-    padding: 0 var(--spacing-4);
-    height: 56px;
-  }
-  
-  .admin-layout__content {
-    padding: var(--spacing-4);
-  }
-}
-
-@media (max-width: 480px) {
-  .admin-layout__header {
-    padding: 0 var(--spacing-3);
-    height: 48px;
-  }
-  
-  .admin-layout__content {
-    padding: var(--spacing-3);
+  .admin-content {
+    padding: var(--space-4);
   }
 }
 
 /* ============================================================
-   REDUCIR MOVIMIENTO
+   ACCESIBILIDAD
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  .admin-layout__sidebar {
-    transition: none;
-  }
+  .admin-main { transition: none; }
+  .admin-sidebar-overlay { animation: none; }
 }
-
-/* ============================================================
-   SKIP LINK
-   ============================================================ */
-.admin-layout__skip-link {
-  position: absolute;
-  top: -100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--primary-500);
-  color: white;
-  padding: var(--spacing-3) var(--spacing-6);
-  border-radius: var(--radius-md);
-  z-index: 1000;
-  font-weight: var(--font-weight-medium);
-}
-
-.admin-layout__skip-link:focus {
-  top: var(--spacing-4);
-}
-
-.admin-layout__skip-link:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 2px;
+@media (prefers-contrast: high) {
+  .admin-sidebar-overlay { background: rgba(0, 0, 0, 0.8); }
 }

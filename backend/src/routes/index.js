@@ -19,6 +19,10 @@ import pensionRoutes from './pensionRoutes.js';
 import pagoRoutes from './pagoRoutes.js';
 import dashboardRoutes from './dashboardRoutes.js';
 import fichaMedicaRoutes from './fichaMedicaRoutes.js';
+import sucursalRoutes from './sucursalRoutes.js';
+import horarioGeneralRoutes from './horarioGeneralRoutes.js';
+import reporteRoutes from './reporteRoutes.js';
+import tutorRoutes from './tutorRoutes.js';
 
 const router = express.Router();
 
@@ -36,6 +40,10 @@ router.use('/pensiones', pensionRoutes);
 router.use('/pagos', pagoRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/fichas-medicas', fichaMedicaRoutes);
+router.use('/sucursales', sucursalRoutes);
+router.use('/horarios-generales', horarioGeneralRoutes);
+router.use('/reportes', reporteRoutes);
+router.use('/tutores', tutorRoutes);
 
 // ============================================================
 // HEALTH CHECK

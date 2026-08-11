@@ -133,9 +133,6 @@ export default defineConfig({
       'react-hot-toast',
     ],
     exclude: ['@babel/plugin-transform-react-jsx'],
-    esbuildOptions: {
-      target: 'es2020',
-    },
   },
   
   // CSS

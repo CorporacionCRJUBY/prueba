@@ -1,4 +1,11 @@
-// src/api/index.js
+/**
+ * ============================================
+ * API INDEX · Punto de entrada de la capa de API
+ * ============================================
+ * Agrega y re-exporta todos los servicios de API.
+ * Exportaciones nombradas + exportación por defecto.
+ */
+
 import authApi from './auth.js';
 import estudiantesApi from './estudiantes.js';
 import docentesApi from './docentes.js';
@@ -11,6 +18,10 @@ import dashboardApi from './dashboard.js';
 import fichasMedicasApi from './fichasMedicas.js';
 import usuariosApi from './usuarios.js';
 import horariosApi from './horarios.js';
+import sucursalesApi from './sucursales.js';
+import horariosGeneralesApi from './horariosGenerales.js';
+import reportesApi from './reportes.js';
+import tutoresApi from './tutores.js';
 import api from './axios.js';
 
 // Exportaciones nombradas
@@ -27,6 +38,10 @@ export {
   fichasMedicasApi,
   usuariosApi,
   horariosApi,
+  sucursalesApi,
+  horariosGeneralesApi,
+  reportesApi,
+  tutoresApi,
   api,
 };
 
@@ -44,5 +59,9 @@ export default {
   fichasMedicasApi,
   usuariosApi,
   horariosApi,
+  sucursalesApi,
+  horariosGeneralesApi,
+  reportesApi,
+  tutoresApi,
   api,
 };

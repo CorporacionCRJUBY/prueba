@@ -8,7 +8,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../hooks/useAuth';
-import { cursosApi } from '../../api';
+import { cursosApi, docentesApi } from '../../api';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
@@ -25,7 +25,14 @@ const DocenteCursos = () => {
     const loadCursos = async () => {
       try {
         setLoading(true);
-        const response = await cursosApi.getAll({ docente_id: user?.id });
+        // Find the docente record matching the current user by email
+        const docentesRes = await docentesApi.getAll();
+        const docentes = docentesRes.data || [];
+        const myDocente = docentes.find(
+          (d) => d.email === user?.email || d.numero_documento === user?.username || d.usuario_id === user?.id
+        );
+        const docenteId = myDocente?.id || user?.id;
+        const response = await cursosApi.getAll({ docente_id: docenteId });
         const cursosData = response.data || [];
         setCursos(cursosData);
 
@@ -138,146 +145,6 @@ const DocenteCursos = () => {
         </div>
       )}
 
-      <style>{`
-        .fade-in {
-          animation: fadeIn 0.4s ease;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .fade-in {
-            animation: none;
-          }
-        }
-        .docente-cursos {
-          padding: var(--spacing-6);
-        }
-        .page-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: var(--spacing-6);
-          flex-wrap: wrap;
-          gap: var(--spacing-4);
-        }
-        .page-title {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-          margin: 0;
-        }
-        .page-subtitle {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin: var(--spacing-1) 0 0;
-        }
-        .total-badge {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          background: var(--gray-100);
-          padding: var(--spacing-1) var(--spacing-3);
-          border-radius: var(--radius-full);
-        }
-        .empty-state {
-          text-align: center;
-          padding: var(--spacing-8) 0;
-        }
-        .empty-state .empty-icon {
-          font-size: var(--text-4xl);
-          margin-bottom: var(--spacing-4);
-        }
-        .empty-state h3 {
-          font-size: var(--text-xl);
-          color: var(--text-primary);
-          margin: 0 0 var(--spacing-2);
-        }
-        .empty-state p {
-          color: var(--text-secondary);
-          margin: 0;
-        }
-        .cursos-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-          gap: var(--spacing-5);
-        }
-        .curso-card {
-          transition: all 0.3s ease;
-        }
-        .curso-card:hover {
-          transform: translateY(-4px);
-          box-shadow: var(--shadow-md);
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .curso-card {
-            transition: none;
-          }
-          .curso-card:hover {
-            transform: none;
-          }
-        }
-        .curso-info {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-2);
-        }
-        .curso-info-item {
-          display: flex;
-          justify-content: space-between;
-          padding: var(--spacing-1) 0;
-          border-bottom: 1px solid var(--border-color);
-        }
-        .curso-info-item:last-child {
-          border-bottom: none;
-        }
-        .curso-info-label {
-          color: var(--text-secondary);
-          font-size: var(--text-sm);
-        }
-        .curso-info-value {
-          font-weight: var(--font-weight-medium);
-          color: var(--text-primary);
-          font-size: var(--text-sm);
-        }
-        .curso-descripcion {
-          flex-direction: column;
-          gap: var(--spacing-1);
-        }
-        .curso-descripcion p {
-          margin: 0;
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-        }
-        .curso-actions {
-          display: flex;
-          gap: var(--spacing-2);
-          flex-wrap: wrap;
-          margin-top: var(--spacing-3);
-          padding-top: var(--spacing-3);
-          border-top: 1px solid var(--border-color);
-        }
-        @media (max-width: 768px) {
-          .docente-cursos {
-            padding: var(--spacing-4);
-          }
-          .cursos-grid {
-            grid-template-columns: 1fr;
-          }
-          .page-header {
-            flex-direction: column;
-            align-items: stretch;
-          }
-        }
-        @media (prefers-contrast: high) {
-          .curso-card {
-            border: 2px solid var(--text-secondary);
-          }
-          .curso-card:hover {
-            border-color: var(--text-primary);
-          }
-        }
-      `}</style>
     </div>
   );
 };

@@ -191,6 +191,83 @@ export const getCursos = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene el perfil completo del docente, incluyendo:
+ * - Datos del docente
+ * - Usuario vinculado (cuenta)
+ * - Cursos asignados
+ * - Asistencias registradas
+ */
+export const getProfile = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const docente = await DocenteModel.findById(id);
+        if (!docente) {
+            return res.status(404).json({
+                success: false,
+                message: 'Docente no encontrado',
+            });
+        }
+
+        const [linkedUser, cursos, asistencias] = await Promise.all([
+            DocenteModel.getLinkedUser(id).catch(() => null),
+            DocenteModel.getCursos(id).catch(() => []),
+            DocenteModel.getAsistenciasRegistradas(id, 50).catch(() => []),
+        ]);
+
+        res.json({
+            success: true,
+            data: {
+                ...docente,
+                usuario_vinculado: linkedUser,
+                cursos: cursos || [],
+                asistencias_registradas: asistencias || [],
+            },
+        });
+    } catch (error) {
+        console.error('❌ Get docente profile error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al obtener el perfil del docente',
+            ...(process.env.NODE_ENV === 'development' && { error: error.message }),
+        });
+    }
+};
+
+/**
+ * Obtiene las asistencias registradas por un docente.
+ */
+export const getAsistencias = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { limit = 100 } = req.query;
+
+        const docente = await DocenteModel.findById(id);
+        if (!docente) {
+            return res.status(404).json({
+                success: false,
+                message: 'Docente no encontrado',
+            });
+        }
+
+        const asistencias = await DocenteModel.getAsistenciasRegistradas(id, parseInt(limit));
+
+        res.json({
+            success: true,
+            data: asistencias || [],
+            count: (asistencias || []).length,
+        });
+    } catch (error) {
+        console.error('❌ Get asistencias docente error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al obtener asistencias del docente',
+            ...(process.env.NODE_ENV === 'development' && { error: error.message }),
+        });
+    }
+};
+
 export const getSiguienteCodigo = async (req, res) => {
     try {
         const codigo = await DocenteModel.getNextCodigo();
@@ -259,6 +336,8 @@ export default {
     deleteDocente,
     getStats,
     getCursos,
+    getProfile,
+    getAsistencias,
     getSiguienteCodigo,
     uploadFoto,
 };

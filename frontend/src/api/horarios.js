@@ -1,4 +1,11 @@
-// src/api/horarios.js
+/**
+ * ============================================
+ * HORARIOS · API de horarios de estudiantes
+ * ============================================
+ * Servicio de cliente para el recurso /horarios.
+ * Operaciones CRUD anidadas por estudiante.
+ */
+
 import api from './axios';
 
 const horariosApi = {

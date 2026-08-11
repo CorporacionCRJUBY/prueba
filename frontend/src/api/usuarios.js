@@ -1,4 +1,11 @@
-// src/api/usuarios.js
+/**
+ * ============================================
+ * USUARIOS · API de usuarios del sistema
+ * ============================================
+ * Servicio de cliente para el recurso /usuarios.
+ * Operaciones CRUD + cambio de estado (activo/inactivo).
+ */
+
 import api from './axios';
 
 const usuariosApi = {

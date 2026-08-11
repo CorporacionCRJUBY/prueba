@@ -59,20 +59,7 @@ const EstudianteFormPage = () => {
           onCancel={volver}
         />
       </Card>
-      <style>{`
-        .fade-in {
-          animation: fadeIn 0.3s ease;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .fade-in {
-            animation: none;
-          }
-        }
-      `}</style>
+      
     </div>
   );
 };

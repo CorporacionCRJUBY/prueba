@@ -15,11 +15,10 @@ import { HashRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import { I18nProvider } from './i18n/I18nContext';
 
-// Importar CSS
+// Importar CSS — punto de entrada único (index.css importa tokens + App.css)
 import './index.css';
-import './assets/css/index.css';
-import './assets/css/App.css';
 
 // ============================================================
 // RENDERIZACION DE LA APLICACION
@@ -34,6 +33,7 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <HashRouter>
+      <I18nProvider>
       <AuthProvider>
         <App />
         <Toaster
@@ -77,6 +77,7 @@ createRoot(rootElement).render(
           }}
         />
       </AuthProvider>
+      </I18nProvider>
     </HashRouter>
   </StrictMode>
 );

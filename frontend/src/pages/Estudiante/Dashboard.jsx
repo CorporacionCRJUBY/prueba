@@ -34,7 +34,7 @@ const EstudianteDashboard = () => {
     const loadData = async () => {
       try {
         setLoading(true);
-        const estudianteRes = await estudiantesApi.getAll({ search: user?.username });
+        const estudianteRes = await estudiantesApi.getAll({ search: user?.email });
         const estudiante = estudianteRes.data?.[0];
         
         if (estudiante) {
@@ -205,7 +205,7 @@ const EstudianteDashboard = () => {
                   <span className={`badge ${asistencia.tipo === 'P' ? 'badge-success' : 
                     asistencia.tipo === 'T' ? 'badge-warning' : 'badge-danger'}`}>
                     {asistencia.tipo === 'P' ? 'Presente' : 
-                     asistencia.tipo === 'T' ? 'Tardanza' : 
+                     asistencia.tipo === 'T' ? 'Tardía' : 
                      asistencia.tipo === 'FJ' ? 'Falta Justificada' : 'Falta Injustificada'}
                   </span>
                 </div>
@@ -244,188 +244,6 @@ const EstudianteDashboard = () => {
         </div>
       </Card>
 
-      <style>{`
-        .fade-in {
-          animation: fadeIn 0.4s ease;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .fade-in {
-            animation: none;
-          }
-        }
-        .estudiante-dashboard {
-          padding: var(--spacing-6);
-        }
-        .page-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: var(--spacing-6);
-          flex-wrap: wrap;
-          gap: var(--spacing-4);
-        }
-        .page-title {
-          font-size: var(--text-2xl);
-          font-weight: var(--font-weight-bold);
-          color: var(--text-primary);
-          margin: 0;
-        }
-        .page-subtitle {
-          font-size: var(--text-sm);
-          color: var(--text-secondary);
-          margin: var(--spacing-1) 0 0;
-        }
-        .user-badge {
-          display: flex;
-          align-items: center;
-          gap: var(--spacing-3);
-          padding: var(--spacing-1) var(--spacing-4) var(--spacing-1) var(--spacing-1);
-          background: var(--bg-card);
-          border-radius: var(--radius-full);
-          border: 1px solid var(--border-color);
-        }
-        .avatar {
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          background: var(--primary-500);
-          color: white;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: var(--font-weight-bold);
-          font-size: var(--text-sm);
-        }
-        .dashboard-stats {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-          gap: var(--spacing-4);
-          margin-bottom: var(--spacing-6);
-        }
-        .dashboard-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: var(--spacing-6);
-          margin-bottom: var(--spacing-6);
-        }
-        .empty-message {
-          color: var(--text-secondary);
-          text-align: center;
-          padding: var(--spacing-6) 0;
-          margin: 0;
-        }
-        .notas-list {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-2);
-        }
-        .nota-item {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: var(--spacing-2) var(--spacing-3);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-        }
-        .nota-curso {
-          font-weight: var(--font-weight-medium);
-          color: var(--text-primary);
-        }
-        .nota-info {
-          display: flex;
-          align-items: center;
-          gap: var(--spacing-2);
-        }
-        .nota-valor {
-          font-size: var(--text-lg);
-          font-weight: var(--font-weight-bold);
-        }
-        .asistencias-list {
-          display: flex;
-          flex-direction: column;
-          gap: var(--spacing-2);
-        }
-        .asistencia-item {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: var(--spacing-2) var(--spacing-3);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-        }
-        .asistencia-curso {
-          font-weight: var(--font-weight-medium);
-          color: var(--text-primary);
-        }
-        .asistencia-fecha {
-          font-size: var(--text-xs);
-          color: var(--text-secondary);
-        }
-        .horario-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-          gap: var(--spacing-3);
-        }
-        .horario-item {
-          padding: var(--spacing-2) var(--spacing-3);
-          background: var(--gray-50);
-          border-radius: var(--radius-md);
-          border: 1px solid var(--border-color);
-        }
-        .horario-item.active {
-          background: var(--primary-50);
-          border-color: var(--primary-500);
-        }
-        .horario-hora {
-          font-size: var(--text-xs);
-          color: var(--text-secondary);
-        }
-        .horario-materia {
-          font-weight: var(--font-weight-medium);
-          color: var(--text-primary);
-          margin-top: var(--spacing-1);
-        }
-        @media (max-width: 1024px) {
-          .dashboard-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-        @media (max-width: 768px) {
-          .estudiante-dashboard {
-            padding: var(--spacing-4);
-          }
-          .dashboard-stats {
-            grid-template-columns: 1fr 1fr;
-          }
-          .page-header {
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .horario-grid {
-            grid-template-columns: 1fr 1fr;
-          }
-        }
-        @media (max-width: 480px) {
-          .dashboard-stats {
-            grid-template-columns: 1fr;
-          }
-          .horario-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-        @media (prefers-contrast: high) {
-          .horario-item {
-            border: 2px solid var(--text-secondary);
-          }
-          .horario-item.active {
-            border: 2px solid var(--text-primary);
-          }
-        }
-      `}</style>
     </div>
   );
 };
