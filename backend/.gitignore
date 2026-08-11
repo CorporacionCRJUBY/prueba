@@ -1,0 +1,132 @@
+# ============================================
+# DEPENDENCIAS
+# ============================================
+node_modules/
+vendor/
+.pnpm-debug.log*
+composer.lock
+Gemfile.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+Cargo.lock
+
+# ============================================
+# VARIABLES DE ENTORNO
+# ============================================
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+
+# ============================================
+# UPLOADS Y ARCHIVOS SUBIDOS POR USUARIOS
+# ============================================
+uploads/*
+!uploads/.gitignore
+media/*
+!media/.gitignore
+storage/*
+!storage/.gitignore
+public/uploads/*
+!public/uploads/.gitignore
+public/media/*
+!public/media/.gitignore
+
+# ============================================
+# BASES DE DATOS LOCALES
+# ============================================
+*.sqlite
+*.sqlite3
+*.db
+*.mdb
+*.accdb
+database.sqlite
+db.sqlite
+
+# ============================================
+# LOGS DEL BACKEND
+# ============================================
+logs/
+*.log
+access.log
+error.log
+debug.log
+*.pid
+*.lock
+
+# ============================================
+# CACHÉ DEL BACKEND
+# ============================================
+.cache/
+.parcel-cache/
+tmp/
+temp/
+*.tmp
+*.cache
+session/
+sessions/
+
+# ============================================
+# COMPILACIÓN Y BUILDS DEL BACKEND
+# ============================================
+build/
+dist/
+*.class
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+target/
+out/
+bin/
+obj/
+*.jar
+*.war
+*.ear
+
+# ============================================
+# IDE Y EDITOR
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ============================================
+# REPORTES DE TESTING
+# ============================================
+coverage/
+.nyc_output/
+htmlcov/
+.tox/
+.pytest_cache/
+*.cover
+*.coverage
+
+# ============================================
+# ARCHIVOS DE DEPLOYMENT
+# ============================================
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+
+# ============================================
+# MISCELÁNEO
+# ============================================
+dump.rdb
+*.dump
+*.sql
+*.bak
+*.backup
+*.old
+*.orig

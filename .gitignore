@@ -1,30 +1,8 @@
 # ============================================
-# DEPENDENCIAS
+# DEPENDENCIAS GLOBALES
 # ============================================
 node_modules/
 **/node_modules/
-.pnpm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
-
-# ============================================
-# BUILDS Y ARCHIVOS DE COMPILACIÓN
-# ============================================
-# Frontend
-dist/
-dist-ssr/
-frontend/dist/
-frontend/dist-ssr/
-frontend/.vite/
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
-
-# Backend (si usas compilación)
-build/
-*.class
-*.pyc
-__pycache__/
 
 # ============================================
 # VARIABLES DE ENTORNO (NUNCA SUBIR SECRETOS)
@@ -35,19 +13,17 @@ __pycache__/
 .env.development.local
 .env.test.local
 .env.production.local
-backend/.env
-backend/.env.*
-frontend/.env
-frontend/.env.*
-frontend/.env.production
 
 # ============================================
-# ARCHIVOS DE LOGS
+# LOGS GLOBALES
 # ============================================
 logs/
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
 # ============================================
 # SISTEMA / EDITOR
@@ -62,13 +38,7 @@ Thumbs.db
 desktop.ini
 
 # ============================================
-# UPLOADS Y ARCHIVOS SUBIDOS POR USUARIOS
-# ============================================
-backend/uploads/*
-!backend/uploads/.gitignore
-
-# ============================================
-# CACHÉ Y ARCHIVOS TEMPORALES
+# ARCHIVOS TEMPORALES Y CACHÉ
 # ============================================
 .cache/
 .parcel-cache/
@@ -76,12 +46,23 @@ backend/uploads/*
 *.tsbuildinfo
 .tmp/
 temp/
+*.tmp
 
 # ============================================
-# TESTING / COBERTURA
+# ARCHIVOS DE COMPILACIÓN GLOBALES
+# ============================================
+*.class
+*.pyc
+__pycache__/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# ============================================
+# REPORTES Y COBERTURA
 # ============================================
 coverage/
 .nyc_output/
 *.test.js
 *.spec.js
-jest.config.js

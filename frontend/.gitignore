@@ -1,0 +1,79 @@
+# ============================================
+# DEPENDENCIAS
+# ============================================
+node_modules/
+.pnpm-debug.log*
+
+# ============================================
+# BUILDS Y ARCHIVOS DE COMPILACIÓN
+# ============================================
+dist/
+dist-ssr/
+.vite/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+*.local
+
+# ============================================
+# VARIABLES DE ENTORNO
+# ============================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ============================================
+# CACHÉ
+# ============================================
+.cache/
+.parcel-cache/
+.eslintcache
+
+# ============================================
+# TESTING / COBERTURA
+# ============================================
+coverage/
+.nyc_output/
+
+# ============================================
+# LOGS
+# ============================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============================================
+# IDE
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ============================================
+# ARCHIVOS ESPECÍFICOS DE FRONTEND
+# ============================================
+# Storybook
+storybook-static/
+*.stories.js
+*.stories.ts
+*.stories.jsx
+*.stories.tsx
+
+# Next.js (si usas)
+.next/
+out/
+
+# Nuxt (si usas)
+.nuxt/
+.nitro/
+
+# Archivos de análisis
+stats.html
+stats.json
